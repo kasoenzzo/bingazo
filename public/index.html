@@ -180,6 +180,8 @@ body.xmas .xbadge{display:block}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .pl .nm{min-height:36px;padding:0 2px 0 9px;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl span.nm{padding-right:14px;line-height:36px}
+.pl .modo{flex:none;min-height:30px;line-height:30px;margin-left:8px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:650;background:#ffffff24;color:var(--mute);white-space:nowrap}.pl .modo.on{background:#fff;color:#15101f}.pl .modo.fijo{background:none;padding:0 4px;color:var(--mute2)}
+.modos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px;font-size:15px;font-weight:600;color:var(--mute)}#gu-modo:empty{display:none}
 .pl .x{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--mute2)}.pl .x svg{width:15px;height:15px}
 .pl .x:hover{color:#ff8f87}
 .pl .pay{flex:none;min-height:30px;margin-left:8px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:650;background:#ff9f0a38;color:#ffd9a6}.pl .pay.on{background:#30d15838;color:#a8f5b9}
@@ -570,6 +572,7 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
       <button class="btn pri" id="s-add">Añadir</button>
      </div>
      <ul class="roster" id="s-roster"></ul>
+     <p class="note" id="s-mark-t" hidden></p>
      <div class="cnta"><button class="btn txt" id="s-fill">Rellenar con ejemplos</button><button class="btn txt" id="s-save">Guardar grupo</button><button class="btn txt" id="s-clear">Vaciar</button></div>
      <div class="groups" id="s-groups"></div>
     </div>
@@ -582,7 +585,6 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
     </div>
     <div class="sec glass">
      <h3>Reglas</h3>
-     <div class="rule"><span>Marcar los números<small id="s-mark-t"></small></span><div class="mini-seg" id="s-mark"><button data-v="auto">Automático</button><button data-v="manual">A mano</button></div></div>
      <div class="rule"><span>Cartones por jugador</span><div class="mini-seg" id="s-cards"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
      <div class="rule"><span>Chistes<small>Los picantes, sin niños delante</small></span><div class="mini-seg" id="s-rimas"><button data-v="familiar">Familiares</button><button data-v="picante">Picantes</button></div></div>
      <details class="more" id="s-more"><summary><span>Premios, bote y más<small id="s-more-t"></small></span></summary>
@@ -590,8 +592,8 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
      <div class="rule"><span>Bote por cartón<small id="s-bote-t"></small></span><input class="field" id="s-bote" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0 €" aria-label="Bote por cartón en euros" style="width:104px;flex:none;min-height:46px"></div>
      <div class="rule" id="r-split"><span>Reparto del bote<small>Línea / bingo</small></span><div class="mini-seg" id="s-split"><button data-v="a">20/80</button><button data-v="b">30/70</button><button data-v="c">40/60</button></div></div>
      <div class="rule" id="r-jack"><span>Bote acumulado<small>Se guarda el 10 % de cada bote. Se lo lleva quien cante bingo en esas bolas o menos</small></span><div class="mini-seg" id="s-jack"><button data-v="no">No</button><button data-v="40">40</button><button data-v="45">45</button><button data-v="50">50</button></div></div>
-     <div class="rule" id="r-strict"><span>Cantar a tiempo<small>Hay que cantar antes de la siguiente bola</small></span><div class="mini-seg" id="s-strict"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
-     <div class="rule" id="r-sec"><span>Progreso de los demás<small>Lo que ve cada invitado en su móvil</small></span><div class="mini-seg" id="s-sec"><button data-v="vis">Visible</button><button data-v="sec">Secreto</button></div></div>
+     <div class="rule" id="r-strict"><span>Cantar a tiempo<small>Quien marca a mano tiene que cantar antes de la siguiente bola</small></span><div class="mini-seg" id="s-strict"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
+     <div class="rule" id="r-sec"><span>Lo que le falta a cada uno<small id="s-sec-t"></small></span><div class="mini-seg" id="s-sec"><button data-v="sec">Solo anfitrión</button><button data-v="vis">Todos</button></div></div>
      <p class="note">La app solo apunta quién ha pagado y quién gana. No cobra ni mueve dinero.</p>
      </details>
     </div>
@@ -1470,15 +1472,15 @@ const IC={
 
 /* ================= estado ================= */
 const KEY='bingazo.v2';
-const fresh=()=>({mode:'local',marking:'auto',bote:0,players:[],pool:[],drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'setup',startedAt:0,endedAt:0,gameNo:0,warned:[],falsos:[],code:'',pending:[],evt:null,lastQ:0,line2:[],line2Ball:0,split:'b',cpp:1,prizes:'lb',rimas:'familiar',strict:'si',sec:'vis',jack:'no',gen:0,place:'juntos',sig:''});
+const fresh=()=>({mode:'local',bote:0,players:[],pool:[],drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'setup',startedAt:0,endedAt:0,gameNo:0,warned:[],falsos:[],code:'',pending:[],evt:null,lastQ:0,line2:[],line2Ball:0,split:'b',cpp:1,prizes:'lb',rimas:'familiar',strict:'si',sec:'sec',jack:'no',gen:0,place:'juntos',sig:''});
 let S=fresh(),SESS={history:[],tally:{}},CFG={sound:true,voice:true,mute:false,pace:'n',rim:'alt',auto:false},VIEW='home',G=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,SESS,CFG}));sessionStorage.setItem('bingazo.view',VIEW==='guest'||VIEW==='join'?'home':VIEW)}catch(e){}}
 function load(d){
  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}}
- if(d&&d.S&&Array.isArray(d.S.players)){S=Object.assign(fresh(),d.S);S.players.forEach(p=>{if(p.card&&!p.cards){p.cards=[p.card];p.series=[p.serie||'']}delete p.card})}
+ if(d&&d.S&&Array.isArray(d.S.players)){S=Object.assign(fresh(),d.S);S.players.forEach(p=>{if(p.card&&!p.cards){p.cards=[p.card];p.series=[p.serie||'']}delete p.card});if(S.marking){if(S.marking==='manual')S.players.forEach(p=>p.man=true);delete S.marking}/* antes se elegía para toda la mesa */}
  if(d&&d.SESS)SESS=Object.assign({history:[],tally:{}},d.SESS);
  if(!SESS.night)SESS.night=nightKey();else if(SESS.night!==nightKey())archiveNight();
- if(d&&d.CFG){CFG=Object.assign(CFG,d.CFG);if(!d.CFG.alt&&CFG.rim==='si')CFG.rim='alt'}CFG.alt=1; /* una sola vez: «Alterno» pasa a ser lo normal también para quien ya tenía la app */
+ if(d&&d.CFG){CFG=Object.assign(CFG,d.CFG);if(!d.CFG.alt&&CFG.rim==='si')CFG.rim='alt'}CFG.alt=1;if(!CFG.sec){CFG.sec=1;S.sec='sec'} /* una sola vez: «Alterno» pasa a ser lo normal también para quien ya tenía la app */
  /* ajustes de versiones anteriores: presentadores retirados y velocidad en segundos */
  CFG.presenter=presOf(CFG.presenter).id;if(CFG.speed){CFG.pace=CFG.speed<=4?'r':CFG.speed>=9?'t':'n';delete CFG.speed;delete CFG.rate}
  CFG.auto=false;document.body.classList.toggle('tv',!!CFG.tv);if(TIENDA)Object.assign(S,{bote:0,jack:'no',rimas:'familiar'});
@@ -1539,9 +1541,9 @@ function accounts(){if(TIENDA)return[];const a={};for(const h of SESS.history)fo
 const totalCards=()=>S.players.reduce((a,p)=>a+(p.cards?p.cards.length:(S.cpp||1)),0);
 function dealCards(){
  const seen=new Set();
- for(const p of S.players){p.cards=[];p.series=[];for(let c=0;c<(S.cpp||1);c++){let g,k;do{g=makeCard();k=cardNums(g).join(',')}while(seen.has(k));seen.add(k);p.cards.push(g);p.series.push(String(10000+rnd(90000)))}p.marks=[];p.falsos=0;delete p.card}
+ for(const p of S.players){p.cards=[];p.series=[];for(let c=0;c<(S.cpp||1);c++){let g,k;do{g=makeCard();k=cardNums(g).join(',')}while(seen.has(k));seen.add(k);p.cards.push(g);p.series.push(String(10000+rnd(90000)))}p.marks=[];p.desde=0;p.falsos=0;delete p.card}
 }
-function dealOne(p){const seen=new Set();S.players.forEach(x=>(x.cards||[]).forEach(g=>seen.add(cardNums(g).join(','))));p.cards=[];p.series=[];for(let c=0;c<(S.cpp||1);c++){let g,k;do{g=makeCard();k=cardNums(g).join(',')}while(seen.has(k));seen.add(k);p.cards.push(g);p.series.push(String(10000+rnd(90000)))}p.marks=[];p.falsos=0}
+function dealOne(p){const seen=new Set();S.players.forEach(x=>(x.cards||[]).forEach(g=>seen.add(cardNums(g).join(','))));p.cards=[];p.series=[];for(let c=0;c<(S.cpp||1);c++){let g,k;do{g=makeCard();k=cardNums(g).join(',')}while(seen.has(k));seen.add(k);p.cards.push(g);p.series.push(String(10000+rnd(90000)))}p.marks=[];p.desde=0;p.falsos=0}
 const encCard=g=>g?g.flat().map(n=>String(n).padStart(2,'0')).join(''):'';
 const decCards=s=>{if(typeof s!=='string'||!s.length||s.length%54||s.length>162)return null;const out=[];for(let i=0;i<s.length;i+=54){const c=decCard(s.slice(i,i+54));if(!c)return null;out.push(c)}return out};
 const decCard=s=>{if(typeof s!=='string'||s.length!==54)return null;const a=[];for(let i=0;i<27;i++){const n=parseInt(s.substr(i*2,2),10);if(!(n>=0&&n<=90))return null;a.push(n)}return[a.slice(0,9),a.slice(9,18),a.slice(18)]};
@@ -1552,7 +1554,7 @@ function addPlayer(name,gid){
  if(S.players.length>=60){toast('Sesenta jugadores. No cabe nadie más.');return null}
  const usedC=S.players.map(p=>p.color);
  let color=COLORS.findIndex((c,i)=>!usedC.includes(i));if(color<0)color=S.players.length%COLORS.length;
- const p={id:uid(),name,color,cards:null,series:[],marks:[],falsos:0,gid:gid||null,on:false};
+ const p={id:uid(),name,color,cards:null,series:[],marks:[],man:false,desde:0,falsos:0,gid:gid||null,on:false};
  S.players.push(p);lastAdded=p.id;return p;
 }
 const byId=id=>S.players.find(p=>p.id===id);
@@ -2000,7 +2002,7 @@ const setHTML=(e,h)=>{if(e._h===h)return false;e._h=h;e.innerHTML=h;return true}
 const segs=(id,v)=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
 function openSetup(){
  if(S.demo)S=fresh();
- if(S.phase!=='setup'){const keep=S.players.map(p=>({...p,cards:null,marks:[]}));const keepS={mode:S.mode,marking:S.marking,bote:S.bote,code:S.code,gameNo:S.gameNo,cpp:S.cpp,prizes:S.prizes,split:S.split,rimas:S.rimas,strict:S.strict,sec:S.sec,jack:S.jack,place:S.place,gen:S.gen,kicked:S.kicked||[]};S=fresh();Object.assign(S,keepS,{players:keep})}
+ if(S.phase!=='setup'){const keep=S.players.map(p=>({...p,cards:null,marks:[]}));const keepS={mode:S.mode,bote:S.bote,code:S.code,gameNo:S.gameNo,cpp:S.cpp,prizes:S.prizes,split:S.split,rimas:S.rimas,strict:S.strict,sec:S.sec,jack:S.jack,place:S.place,gen:S.gen,kicked:S.kicked||[]};S=fresh();Object.assign(S,keepS,{players:keep})}
  turno++;callar();show('setup');renderSetup();if(S.mode==='online')hostOpen();loadPack(P().v).catch(()=>{});
 }
 const REGLAS=[['#s-cards','cpp',1],['#s-prizes','prizes',0],['#s-rimas','rimas',0],['#s-strict','strict',0],['#s-sec','sec',0],['#s-jack','jack',0],['#s-split','split',0]];
@@ -2008,9 +2010,8 @@ const REGLAS=[['#s-cards','cpp',1],['#s-prizes','prizes',0],['#s-rimas','rimas',
 function sinDinero(){if(TIENDA)Object.assign(S,{bote:0,jack:'no',split:'b',rimas:'familiar'})}
 function renderSetup(){
  sinDinero();if(S.jack==='si')S.jack='45';
- segs('#s-mode',S.mode);segs('#s-mark',S.marking);for(const[id,k]of REGLAS)segs(id,S[k]);
- $('#s-mark-t').textContent=S.marking==='auto'?'La app tacha y canta los premios sola':'Cada uno tacha su cartón y canta';
- $('#r-strict').hidden=S.marking!=='manual';$('#r-sec').hidden=S.mode!=='online';
+ segs('#s-mode',S.mode);for(const[id,k]of REGLAS)segs(id,S[k]);
+ $('#r-strict').hidden=S.mode!=='online'&&!S.players.some(p=>p.man);$('#r-sec').hidden=S.mode!=='online';$('#s-sec-t').textContent=S.sec==='sec'?'Cada invitado ve solo lo suyo':'Todos ven lo que les falta a los demás';
  if(!TIENDA){$('#r-split').hidden=S.prizes!=='lb';const l=Math.round(shares().l*100);$('#s-bote-t').textContent=S.prizes==='b'?'Todo para el bingo':S.prizes==='l2b'?'20 % línea, 30 % dos líneas, 50 % bingo':`${l} % para la línea y ${100-l} % para el bingo`;if(document.activeElement!==$('#s-bote'))$('#s-bote').value=S.bote||''}
  $('#s-more-t').textContent=[{lb:'Línea y bingo',l2b:'Línea, dos líneas y bingo',b:'Solo bingo'}[S.prizes],TIENDA?'':S.bote?'bote de '+eur(S.bote)+' por cartón':'sin bote'].filter(Boolean).join(' · ');
  syncPres();renderRoster();renderGroups();renderLobby();
@@ -2031,8 +2032,9 @@ const cambioLista=()=>{save();renderRoster();broadcast(true)};
 const repetido=(v,yo)=>S.players.some(p=>p!==yo&&p.name.toLowerCase()===v.toLowerCase());
 function renderRoster(){
  const n=S.players.length;
- $('#s-roster').innerHTML=n?S.players.map(p=>`<li class="pl${p.id===lastAdded?' new':''}">${avatar(p,'button',` data-col="${p.id}" aria-label="Cambiar el color de ${esc(p.name)}" title="Cambiar color"`)}<button class="nm" data-ren="${p.id}" title="Cambiar nombre">${esc(p.name)}${p.on?'<i class="dot on" title="Conectado"></i>':p.gid?'<i class="dot" title="Desconectado"></i>':''}</button>${S.bote?`<button class="pay${p.paid?' on':''}" data-pay="${p.id}">${p.paid?'Pagado':'Debe '+eur(S.bote*(S.cpp||1))}</button>`:''}<button class="x" data-del="${p.id}" aria-label="Quitar a ${esc(p.name)}">${IC.x}</button></li>`).join(''):`<li class="empty">${S.mode==='online'?'Apúntate tú si también juegas. Los demás aparecen aquí en cuanto entren desde su móvil.':'Apunta a los que vais a jugar. Hacen falta al menos dos.'}</li>`;
+ $('#s-roster').innerHTML=n?S.players.map(p=>`<li class="pl${p.id===lastAdded?' new':''}">${avatar(p,'button',` data-col="${p.id}" aria-label="Cambiar el color de ${esc(p.name)}" title="Cambiar color"`)}<button class="nm" data-ren="${p.id}" title="Cambiar nombre">${esc(p.name)}${p.on?'<i class="dot on" title="Conectado"></i>':p.gid?'<i class="dot" title="Desconectado"></i>':''}</button>${S.bote?`<button class="pay${p.paid?' on':''}" data-pay="${p.id}">${p.paid?'Pagado':'Debe '+eur(S.bote*(S.cpp||1))}</button>`:''}${enSuMovil(p)?`<span class="modo fijo" title="Lo elige en su móvil">${p.man?'A mano':'Auto'}</span>`:`<button class="modo${p.man?' on':''}" data-man="${p.id}" aria-label="${esc(p.name)} marca ${p.man?'a mano':'en automático'}. Cambiar">${p.man?'A mano':'Auto'}</button>`}<button class="x" data-del="${p.id}" aria-label="Quitar a ${esc(p.name)}">${IC.x}</button></li>`).join(''):`<li class="empty">${S.mode==='online'?'Apúntate tú si también juegas. Los demás aparecen aquí en cuanto entren desde su móvil.':'Apunta a los que vais a jugar. Hacen falta al menos dos.'}</li>`;
  lastAdded='';
+ $('#s-mark-t').hidden=!n;$('#s-mark-t').textContent=S.mode==='online'?'Cada jugador elige en su móvil si la app le marca los números o los marca a mano. Si alguien juega sin móvil, toca «Auto» en su nombre.':'La app marca sola los cartones. Si alguien prefiere marcar a mano, toca «Auto» en su nombre.';
  $('#s-count').textContent=n;$('#s-save').hidden=$('#s-clear').hidden=n<2;$('#s-fill').hidden=n>1;$('#s-start').disabled=n<2;
  const c=n*(S.cpp||1);$('#s-hint').textContent=n<2?(n?'Falta al menos un jugador más':'Añade al menos dos jugadores'):`${n} jugadores · ${c} cartones distintos`;
 }
@@ -2052,13 +2054,13 @@ $('#s-roster').onclick=e=>{
  const q=k=>{const b=e.target.closest(`[data-${k}]`);return b&&byId(b.dataset[k])};let p;
  if(p=q('col')){const usados=S.players.map(x=>x.color);let c=p.color;for(let i=0;i<COLORS.length;i++){c=(c+1)%COLORS.length;if(!usados.includes(c))break}p.color=c;cambioLista();return}
  if(p=q('ren')){askText({t:'Cambiar nombre',v:p.name},v=>{v=clean(v);if(!v)return false;if(repetido(v,p)){toast('Ese nombre ya está cogido.');return false}p.name=v;cambioLista()});return}
+ if(p=q('man')){ponModo(p,!p.man);renderSetup();SFX.tick();return}
  if(p=q('pay')){p.paid=!p.paid;save();renderRoster();return}
  if(p=q('del')){if(p.gid){S.kicked=(S.kicked||[]).concat(p.gid);toast(`${p.name} fuera de la sala`)}S.players=S.players.filter(x=>x!==p);cambioLista()}
 };
 const elige=(id,f)=>$(id)&&($(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);save();renderSetup();SFX.tick()});
 elige('#s-mode',v=>{S.mode=v;setTimeout(()=>v==='online'?hostOpen():hostClose(),0)});
-elige('#s-mark',v=>{S.marking=v;broadcast()});
-for(const[id,k,num]of REGLAS)elige(id,v=>S[k]=num?+v:v);
+for(const[id,k,num]of REGLAS)elige(id,v=>{S[k]=num?+v:v;broadcast()});
 $('#s-pres').onclick=()=>openPresenters();
 if(!TIENDA)$('#s-bote').oninput=e=>{S.bote=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);save();renderSetup()};
 $('#s-back').onclick=()=>{callar();show('home')};
@@ -2132,14 +2134,14 @@ function playerStatus(p,ds){
 const mineHere=()=>S.mode==='online'?S.players.filter(p=>!p.gid&&p.cards).slice(0,2):[];
 const cantar=(at,l,d)=>`<div class="claims${S.prizes==='l2b'?' three':''}">${S.prizes!=='b'?`<button class="btn l" ${at}="l">¡Línea!</button>`:''}${S.prizes==='l2b'?`<button class="btn l2" ${at}="d">¡Dos líneas!</button>`:''}<button class="btn grad" ${at}="b"${S.prizes==='b'?' style="grid-column:1/-1"':''}>¡Bingo!</button></div>`;
 function renderMine(){
- const ms=mineHere(),man=S.marking==='manual'&&S.phase==='play',b=$('#g-mine');
+ const ms=mineHere(),juega=S.phase==='play',b=$('#g-mine');
  document.querySelector('.game').classList.toggle('hascard',ms.length>0);
- setHTML(b,ms.map(p=>`<div data-mine="${p.id}" class="cards"><div></div>${man?cantar('data-c'):''}</div>`).join(''));
+ setHTML(b,ms.map(p=>`<div data-mine="${p.id}" class="cards"><div></div>${p.man&&juega?cantar('data-c'):''}${modoHTML(p.man,'data-modo')}</div>`).join(''));
  /* en el móvil, el cartón de quien lleva el bombo tiene que verse sin desplazarse: las reacciones bajan */
  const rx=$('#g-rx');if(ms.length&&!ancha()){if(rx.previousElementSibling!==b)b.after(rx)}else if(rx.parentNode!==$('#g-stage'))$('#g-stage').appendChild(rx);
  ms.forEach((p,i)=>pintaCartones(b.children[i].firstChild,p,{interactive:true,showWin:true,won:S.bingo.includes(p.id),hit:justDrew?ultima():0}));
 }
-$('#g-mine').onclick=e=>{const w=e.target.closest('[data-mine]'),p=w&&byId(w.dataset.mine);if(!p)return;const c=e.target.closest('[data-c]'),cc=e.target.closest('.cc');if(c)claim(p.id,c.dataset.c);else if(cc)toggleMark(p,+cc.dataset.n,cc)};
+$('#g-mine').onclick=e=>{const w=e.target.closest('[data-mine]'),p=w&&byId(w.dataset.mine);if(!p)return;const c=e.target.closest('[data-c]'),cc=e.target.closest('.cc'),mo=e.target.closest('[data-modo]');if(mo){if(ponModo(p,mo.dataset.modo==='man')){SFX.tick();updateGame()}}else if(c)claim(p.id,c.dataset.c);else if(cc)toggleMark(p,+cc.dataset.n,cc)};
 let boardF='all',justDrew=false;
 function renderPlayers(){
  renderMine();
@@ -2215,8 +2217,29 @@ async function sacar(){
  busy=false;justDrew=true;updateGame();justDrew=false;
  trasBola(n,g);
 }
-const logra=(k,ds)=>S.players.filter(p=>{const x=progress(p,ds);return(k==='l'?x.lineLeft:k==='d'?x.twoLeft:x.bingoLeft)===0});
-const porCantar=ds=>[S.prizes!=='b'&&!S.line.length?'l':'',S.prizes==='l2b'&&!S.line2.length?'d':'','b'].filter(k=>k&&logra(k,ds).length);
+/* cada jugador marca como quiere: en automático la app tacha y canta por él; a mano (p.man) tacha y canta él.
+   Si tiene su móvil conectado, lo decide ahí; el anfitrión solo lo cambia para quien juega en esta pantalla */
+const enSuMovil=p=>!!(p.gid&&p.on);
+const modoHTML=(man,at,t='Marcar mis números')=>`<div class="modos"><span>${t}</span><div class="mini-seg" role="group" aria-label="${t}"><button ${at}="auto" aria-pressed="${!man}">Automático</button><button ${at}="man" aria-pressed="${!!man}">A mano</button></div></div>`;
+function ponModo(p,man){
+ man=!!man;if(!!p.man===man)return false;p.man=man;
+ if(S.phase==='play'&&p.cards){
+  /* lo que ya había salido sigue tachado; y lo que se le pasó cantar a mano no se lo canta luego la app */
+  if(man)p.marks=S.drawn.filter(n=>hasNum(p,n));else p.desde=S.drawn.length;
+  if(!man&&!busy&&!premio&&VIEW==='game'&&S.drawn.length&&porCantar(new Set(S.drawn)).length){const g=turno;premio=true;setTimeout(()=>{if(g!==turno)return;premio=false;cantaSola(()=>g===turno&&S.phase==='play')},500)}
+ }
+ save();broadcast();return true;
+}
+/* ¿lo ha completado justo con la bola L? */
+function recien(p,k,L){
+ const now=new Set(S.drawn.slice(0,L)),prev=new Set(S.drawn.slice(0,L-1));
+ return(p.cards||[]).some(g=>{const a=cardProg(g,now),b=cardProg(g,prev);return k==='l'?a.rows.some((x,r)=>x===0&&b.rows[r]>0):k==='d'?a.twoLeft===0&&b.twoLeft>0:a.bingoLeft===0&&b.bingoLeft>0});
+}
+/* a quién le canta la app: solo a los que van en automático */
+const logra=(k,ds)=>S.players.filter(p=>{if(p.man)return false;const x=progress(p,ds);return(k==='l'?x.lineLeft:k==='d'?x.twoLeft:x.bingoLeft)===0&&!(k==='l'?S.line:k==='d'?S.line2:S.bingo).includes(p.id)&&(!p.desde||S.strict==='no'||!S.pool.length||recien(p,k,S.drawn.length))});
+/* un premio sigue abierto si no lo ha cantado nadie, o si se cantó con esta misma bola: entonces se comparte */
+const abierto=(a,b)=>!a.length||b===S.drawn.length;
+const porCantar=ds=>[S.prizes!=='b'&&abierto(S.line,S.lineBall)?'l':'',S.prizes==='l2b'&&abierto(S.line2,S.line2Ball)?'d':'','b'].filter(k=>k&&logra(k,ds).length);
 /* lo que pasa después de cantar la bola: oro, premios automáticos, avisos y comentarios, uno detrás de otro */
 async function trasBola(n,g){
  const vivo=()=>g===turno&&S.phase==='play',ds=new Set(S.drawn),len=S.drawn.length;let dorada=false;
@@ -2225,7 +2248,7 @@ async function trasBola(n,g){
   S.goldIds=hs.map(p=>p.id);setEvt('gold',S.goldIds,'gold1',x);save();broadcast();
   say('gold1',{on:()=>{if(!vivo())return;setCap(x,frase('gold1'));SFX.gold();const r=$('#g-drum').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,60,.9)}});
  }
- if(S.marking==='auto'&&porCantar(ds).length){
+ if(porCantar(ds).length){
   premio=true;await vozLibre(15000);if(g===turno)premio=false;if(!vivo())return;
   await cantaSola(vivo);if(!vivo())return;
  }
@@ -2243,7 +2266,7 @@ async function trasBola(n,g){
 }
 async function cantaSola(vivo){
  const ds=new Set(S.drawn);
- for(const k of porCantar(ds)){const w=logra(k,ds);if(k==='b'){winBingo(w);return}await premia(k,w);if(!vivo())return}
+ for(const k of porCantar(ds)){const w=logra(k,ds);if(!w.length)continue;if(k==='b'){winBingo([...w,...S.players.filter(p=>p.man&&recien(p,'b',S.drawn.length))]);return}await premia(k,w);if(!vivo())return}
 }
 function setEvt(t,ids,k,x){S.evt={id:uid(),t,ids,k,x:x||'',at:Date.now()}}
 
@@ -2297,9 +2320,8 @@ function tarde(p){
 function claim(pid,type,atLen){
  const p=byId(pid);if(!p||S.phase!=='play'||!S.drawn.length)return;
  const L=Math.min(S.drawn.length,Math.max(1,atLen||S.drawn.length));
- const now=new Set(S.drawn.slice(0,L)),prev=new Set(S.drawn.slice(0,L-1)),pr=progress(p,now);
- const recien=k=>(p.cards||[]).some(g=>{const a=cardProg(g,now),b=cardProg(g,prev);return k==='l'?a.rows.some((x,r)=>x===0&&b.rows[r]>0):k==='d'?a.twoLeft===0&&b.twoLeft>0:a.bingoLeft===0&&b.bingoLeft>0});
- const late=k=>S.strict!=='no'&&S.marking==='manual'&&S.pool.length>0&&!recien(k);
+ const now=new Set(S.drawn.slice(0,L)),pr=progress(p,now);
+ const late=k=>S.strict!=='no'&&S.pool.length>0&&!recien(p,k,L);
  if(type==='l'){
   if(S.prizes==='b')return toast('En esta partida solo hay premio de bingo.');
   if(S.line.includes(pid))return toast('Tu línea ya está apuntada.');
@@ -2314,7 +2336,7 @@ function claim(pid,type,atLen){
  }else{
   if(pr.bingoLeft)return falso(p,'b');if(late('b'))return tarde(p);
   /* empate: quien completa el bingo con esa misma bola lo comparte */
-  winBingo([p,...S.players.filter(x=>x!==p&&progress(x,now).bingoLeft===0&&progress(x,prev).bingoLeft>0)],L);
+  winBingo([p,...S.players.filter(x=>x!==p&&recien(x,'b',L))],L);
  }
 }
 
@@ -2370,7 +2392,7 @@ function cardOne(p,i,o){
 }
 /* pinta los cartones y, si ya estaban, solo cambia lo que cambia: así las marcas se animan y no parpadea nada */
 function pintaCartones(el,p,o={}){
- const ds=o.ds||new Set(S.drawn),marks=o.marks||(S.marking==='auto'||S.phase==='over'?ds:new Set(p.marks||[])),cs=p.cards||[];
+ const ds=o.ds||new Set(S.drawn),marks=o.marks||(!p.man||S.phase==='over'||enSuMovil(p)?ds:new Set(p.marks||[])),cs=p.cards||[];
  const idx=cs.map((g,i)=>i).filter(i=>!o.only||cardProg(cs[i],ds).bingoLeft===0);
  setHTML(el,`<div class="cards">${idx.map(i=>cardOne(p,i,o)).join('')}</div>`);
  el.querySelectorAll('.carton').forEach(c=>{
@@ -2386,6 +2408,7 @@ function openCard(pid){
   if(e.target===$('#sheet')||e.target.closest('[data-a=close]')){cerrarHoja();return}
   const cc=e.target.closest('.cc'),p=byId(sheetP);if(!p)return;
   if(cc){toggleMark(p,+cc.dataset.n,cc);return}
+  const mo=e.target.closest('[data-modo]');if(mo){if(ponModo(p,mo.dataset.modo==='man')){SFX.tick();updateGame();renderSheet()}return}
   const a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='prev'||a==='next'){const i=S.players.indexOf(p);sheetP=S.players[(i+(a==='next'?1:-1)+S.players.length)%S.players.length].id;renderSheet()}
   if(a==='l'||a==='b'||a==='d'){cerrarHoja();claim(p.id,a)}
@@ -2396,10 +2419,11 @@ function openCard(pid){
 }
 function renderSheet(){
  const p=byId(sheetP);if(!p){cerrarHoja();return}
- const ds=new Set(S.drawn),i=S.players.indexOf(p),s=playerStatus(p,ds),manual=S.marking==='manual'&&S.phase==='play',y=$('#sheet .sheet')?.scrollTop||0,ya=sheetTipo==='carton'&&!$('#sheet').hidden;
+ const ds=new Set(S.drawn),i=S.players.indexOf(p),s=playerStatus(p,ds),suyo=enSuMovil(p),manual=p.man&&S.phase==='play',y=$('#sheet .sheet')?.scrollTop||0,ya=sheetTipo==='carton'&&!$('#sheet').hidden;
  abreHoja('carton',`<div class="sheet" role="dialog" aria-modal="true" aria-label="Cartón de ${esc(p.name)}"${ya?' style="animation:none"':''}><div class="grab"></div><div class="shead">${avRing(p,s.pr.hits)}<div class="sht"><h2>${esc(p.name)}</h2><p>${esc(s.st)}</p></div><button class="ico" data-a="ren" aria-label="Cambiar nombre" title="Cambiar nombre">${IC.pen}</button><button class="ico" data-a="close" aria-label="Cerrar">${IC.x}</button></div>
  <div id="sh-c"></div>
- ${manual?`<div style="margin-top:14px">${cantar('data-a')}</div><p class="shint">Toca los números que hayan salido. Si cantas sin tenerlo, multa${S.strict!=='no'?'. Y hay que cantar antes de la siguiente bola':''}.</p>`:S.marking==='auto'&&S.phase==='play'?'<p class="shint">La app tacha y canta sola.</p>':''}
+ ${suyo?`<p class="shint">${p.man?'Marca y canta a mano desde su móvil.':'La app tacha y canta por él. Lo elige en su móvil.'}</p>`:manual?`<div style="margin-top:14px">${cantar('data-a')}</div><p class="shint">Toca los números que hayan salido. Si cantas sin tenerlo, multa${S.strict!=='no'?'. Y hay que cantar antes de la siguiente bola':''}.</p>`:S.phase==='play'?'<p class="shint">La app tacha y canta sola.</p>':''}
+ ${!suyo&&S.phase==='play'?modoHTML(p.man,'data-modo','Marcar los números'):''}
  ${CFG.auto&&S.phase==='play'?'<p class="shint">El automático espera mientras miras el cartón.</p>':''}
  <div class="snav"><button class="ico" data-a="prev" aria-label="Jugador anterior">${IC.prev}</button><p>${i+1} de ${S.players.length}</p><button class="ico" data-a="next" aria-label="Siguiente jugador">${IC.next}</button></div>
  <div class="lbtn">${S.bote?`<button class="paid${p.paid?' on':''}" data-a="paid">${p.paid?'Ha pagado':'Pendiente de pagar'} · ${eur(S.bote*(p.cards?p.cards.length:S.cpp||1))}</button>`:''}<button class="btn gl" data-a="pdf1" style="flex:1 1 100%">Imprimir su cartón</button></div></div>`);
@@ -2415,7 +2439,8 @@ function marca(m,n,el,salidas){
 }
 function toggleMark(p,n,el){
  if(S.phase!=='play')return;
- if(S.marking==='auto'){toast('En automático la app marca sola.');return}
+ if(enSuMovil(p)){toast('Este cartón se marca desde su móvil.');return}
+ if(!p.man){toast('En automático la app marca sola.');return}
  const m=new Set(p.marks||[]);if(marca(m,n,el,S.drawn)){p.marks=[...m];save()}
 }
 
@@ -2761,10 +2786,10 @@ async function takeOver(){
  const st=G.st,gen=(st.gen|0)+1;toast('Tomando el bombo…');
  let room;try{room=await netHost(G.code,gen)}catch(e){toast(e&&e.code==='unavailable-id'?'Otro jugador ya ha tomado el bombo. Te reconectas solo.':'No se pudo tomar el bombo. Revisa la conexión.',4500);return}
  const used=new Set(st.d||[]);
- S=Object.assign(fresh(),{mode:'online',marking:st.mk||'auto',bote:st.bote||0,cpp:st.cpp||1,prizes:st.pz||'lb',rimas:st.rm||'familiar',strict:st.sk||'si',sec:st.sec?'sec':'vis',jack:st.jk||'no',place:st.pl?'lejos':'juntos',code:G.code,gen,sig:presOf(st.pn||presId).id,gameNo:st.gn,phase:st.ph,drawn:[...(st.d||[])],line:[...(st.l||[])],lineBall:st.lb||0,line2:[...(st.l2||[])],line2Ball:st.l2b||0,split:'b',bingo:[...(st.b||[])],bingoBall:st.bb||0,startedAt:Date.now(),goldOut:!!st.go,goldIds:st.gi||[],gold:0});
+ S=Object.assign(fresh(),{mode:'online',bote:st.bote||0,cpp:st.cpp||1,prizes:st.pz||'lb',rimas:st.rm||'familiar',strict:st.sk||'si',sec:st.sec?'sec':'vis',jack:st.jk||'no',place:st.pl?'lejos':'juntos',code:G.code,gen,sig:presOf(st.pn||presId).id,gameNo:st.gn,phase:st.ph,drawn:[...(st.d||[])],line:[...(st.l||[])],lineBall:st.lb||0,line2:[...(st.l2||[])],line2Ball:st.l2b||0,split:'b',bingo:[...(st.b||[])],bingoBall:st.bb||0,startedAt:Date.now(),goldOut:!!st.go,goldIds:st.gi||[],gold:0});
  sinDinero();S.pool=shuffle(Array.from({length:90},(_,i)=>i+1).filter(n=>!used.has(n)));
  S.gold=S.goldOut?(st.gd|0):(S.pool.length?pick(S.pool):0);
- S.players=G.ps.filter(x=>x.cards).map(x=>({id:x.id,name:x.name,color:x.color,cards:x.cards,series:x.series,marks:x.gid===G.gid?[...(G.marks[st.gn]||[])]:[],falsos:(st.f&&st.f[x.id])|0,gid:x.gid===G.gid?null:(x.gid||null),on:false}));
+ S.players=G.ps.filter(x=>x.cards).map(x=>({id:x.id,name:x.name,color:x.color,cards:x.cards,series:x.series,man:x.gid===G.gid?!!G.man:(st.mn||[]).includes(x.id),desde:0,marks:x.gid===G.gid?[...(G.marks[st.gn]||[])]:[],falsos:(st.f&&st.f[x.id])|0,gid:x.gid===G.gid?null:(x.gid||null),on:false}));
  const ds=new Set(S.drawn);S.warned=S.players.filter(p=>progress(p,ds).bingoLeft===1).map(p=>p.id);
  CFG.presenter=presOf(presId).id;presId=null;turno++;busy=premio=want=false;
  try{G.room.leave()}catch(e){}G=null;try{sessionStorage.removeItem('bingazo.gs')}catch(e){}
@@ -2785,6 +2810,7 @@ function hostPeers(ch){
    else if(S.phase==='play'&&!S.drawn.length){p=addPlayer(clean(pr.name),g);if(p){dealOne(p);changed=true;toast(`${p.name} llega justo a tiempo`);updateGame()}}
    else if(!S.pending.some(x=>x.g===g)){S.pending.push({g,name:clean(pr.name)});changed=true;toast(`${clean(pr.name)} jugará en la siguiente partida`)}
   }
+  if(p&&(pr.m===0||pr.m===1)&&ponModo(p,pr.m===1))changed=true;
   const mg=pr.msg;
   if(!TIENDA&&p&&mg&&typeof mg==='object'&&typeof mg.at==='number'&&seenMsg[g]!==mg.at){seenMsg[g]=mg.at;if(Date.now()-peer.updatedAt<10000){const t=cleanMsg(mg.t);if(t){showMsg(p.name,t);RN.emit('rx',{k:'msg',t,n:p.name,at:mg.at,g}).catch(()=>{})}}}
   const x=pr.rx;
@@ -2805,7 +2831,7 @@ function broadcast(full){if(!RN||S.mode!=='online')return;if(full)rosterDirty=tr
 function sendNow(){
  if(!RN)return;
  const f={};S.players.forEach(p=>{if(p.falsos)f[p.id]=p.falsos});
- RN.emit('st',{v:2,code:S.code,gn:S.gameNo,ph:S.phase,mk:S.marking,d:S.drawn,l:S.line,lb:S.lineBall,l2:S.line2||[],l2b:S.line2Ball||0,b:S.bingo,bb:S.bingoBall,f,ev:S.evt,np:S.players.length,pr:P().id,pn:S.sig||'',nm:TIENDA?1:0,rim:CFG.rim||'alt',pa:CFG.pace||'n',bote:S.bote||0,pz:S.prizes,rm:S.rimas,cpp:S.cpp,sk:S.strict,sec:S.sec==='sec',jk:S.jack,pl:S.place==='lejos'?1:0,gen:S.gen|0,go:!!S.goldOut,gi:S.goldIds||[],gd:S.goldOut?S.gold:0,...(S.phase==='over'?{rk:ranking().slice(0,5).map(o=>[o.n,o.pts]),ac:accounts().slice(0,12)}:{})}).catch(e=>{if(e&&e.code==='not_permitted'){hostClose();renderLobby('Solo quien puede editar este artefacto puede abrir una sala online.')}});
+ RN.emit('st',{v:2,code:S.code,gn:S.gameNo,ph:S.phase,mk:'auto',mn:S.players.filter(p=>p.man).map(p=>p.id),d:S.drawn,l:S.line,lb:S.lineBall,l2:S.line2||[],l2b:S.line2Ball||0,b:S.bingo,bb:S.bingoBall,f,ev:S.evt,np:S.players.length,pr:P().id,pn:S.sig||'',nm:TIENDA?1:0,rim:CFG.rim||'alt',pa:CFG.pace||'n',bote:S.bote||0,pz:S.prizes,rm:S.rimas,cpp:S.cpp,sk:S.strict,sec:S.sec==='sec',jk:S.jack,pl:S.place==='lejos'?1:0,gen:S.gen|0,go:!!S.goldOut,gi:S.goldIds||[],gd:S.goldOut?S.gold:0,...(S.phase==='over'?{rk:ranking().slice(0,5).map(o=>[o.n,o.pts]),ac:accounts().slice(0,12)}:{})}).catch(e=>{if(e&&e.code==='not_permitted'){hostClose();renderLobby('Solo quien puede editar este artefacto puede abrir una sala online.')}});
  if(rosterDirty){
   rosterDirty=false;
   const ps=S.players.map(p=>({i:p.id,n:p.name,c:p.color,s:(p.series||[]).join(','),k:(p.cards||[]).map(encCard).join(''),g:p.gid||''}));
@@ -2830,22 +2856,32 @@ $('#j-form').onsubmit=async e=>{
  let r;try{r=await netJoin(code)}catch(err){clearTimeout(slow);st.textContent=err&&err.code==='unavailable'?'Desde aquí no se puede conectar a salas. Pide que te inviten al artefacto con tu cuenta, o jugad todos en una pantalla.':err&&err.code==='nosrv'?'Falta poner la dirección del servidor en la app.':err&&err.code==='red'?'No hay conexión a internet. Prueba otra vez.':err&&err.code==='nolib'?'No se pudo cargar el sistema de salas. Revisa la conexión.':'No se pudo entrar. Revisa el código y vuelve a probar.';return}
  clearTimeout(slow);
  if(G&&G.room)try{G.room.leave()}catch(x){}
- G={code,name,gid:gid(),room:r,st:null,roster:{gn:-1,parts:{}},ps:[],marks:{},lastLen:-1,lastEvt:null,claimAt:0,gotHost:false,cap:null,t0:Date.now()};guestVoice=null;$('#gu-body').innerHTML='';
+ G={code,name,gid:gid(),room:r,st:null,roster:{gn:-1,parts:{}},ps:[],marks:{},man:leeMano(),lastLen:-1,lastEvt:null,claimAt:0,gotHost:false,cap:null,t0:Date.now()};guestVoice=null;$('#gu-body').innerHTML='';
  try{localStorage.setItem('bingazo.guest',JSON.stringify({code,name}));sessionStorage.setItem('bingazo.gs',JSON.stringify({code,name}));const gm=JSON.parse(sessionStorage.getItem('bingazo.gm')||'{}');for(const k in gm)G.marks[k]=new Set(gm[k])}catch(x){}
  r.on('st',m=>{if(!G||!m.data||typeof m.data!=='object')return;const nuevo=!G.st||G.st.pl!==m.data.pl;G.gotHost=true;G.lastMsg=Date.now();G.st=m.data;if(nuevo)syncIcons();guestUpdate()});
  r.on('roster',m=>{const d=m.data;if(!G||!d||!Array.isArray(d.ps))return;if(d.gn!==G.roster.gn)G.roster={gn:d.gn,parts:{}};G.roster.parts[d.part]=d.ps;const all=[];for(let i=0;i<d.parts;i++){if(!G.roster.parts[i])return;all.push(...G.roster.parts[i])}G.ps=all.map(x=>({id:String(x.i),name:clean(x.n)||'Jugador',color:(x.c|0)%COLORS.length,series:String(x.s||'').split(',').map(clean),cards:decCards(x.k),gid:String(x.g||'')}));guestUpdate()});
  r.on('rx',m=>{const d=m.data;if(!d||typeof d!=='object'||!G)return;if(d.g&&d.g===G.gid)return;if(d.k==='msg')showMsg(clean(d.n),d.t);else showReact(String(d.k),clean(d.n))});
  r.onConnection(c=>{if(!G)return;if(c===false){G.discAt=G.discAt||Date.now();setTimeout(guestUpdate,10500)}guestUpdate()});
- r.presence({app:'bz',g:G.gid,name,pick:null,claim:null}).catch(()=>{});
+ r.presence({app:'bz',g:G.gid,name,m:G.man?1:0,pick:null,claim:null}).catch(()=>{});
  $('#gu-code').textContent=code;syncIcons();show('guest');guestUpdate();setTimeout(guestUpdate,9200);
 };
 $('#gu-exit').onclick=()=>confirmBox('¿Salir de la partida?','Puedes volver a entrar con el mismo código.','Salir',()=>{presId=null;callar();try{G&&G.room.leave()}catch(e){}G=null;try{sessionStorage.removeItem('bingazo.gs')}catch(e){}show('home')});
+/* cómo quiere marcar: se recuerda en el móvil para las siguientes partidas */
+function leeMano(){try{return localStorage.getItem('bingazo.mano')==='1'}catch(e){return false}}
+function pideModo(man){
+ if(!G||G.man===man)return;G.man=man;SFX.tick();
+ try{localStorage.setItem('bingazo.mano',man?'1':'0')}catch(e){}
+ const st=G.st,me=gMe();
+ if(man&&st&&st.ph==='play'&&me){const m=G.marks[st.gn]=new Set((st.d||[]).filter(n=>hasNum(me,n)));guardaMarcas(st.gn,m)}
+ G.room.presence({m:man?1:0}).catch(()=>{});guestUpdate();
+}
+function guardaMarcas(gn,m){try{sessionStorage.setItem('bingazo.gm',JSON.stringify({[gn]:[...m]}))}catch(x){}}
 const gMe=()=>G&&G.ps.find(p=>p.gid===G.gid);
 function gCap(small,text){if(!G)return;G.cap=[small,text];const c=$('#gu-cap');if(c){c.innerHTML=`<small>${esc(gr(small))}</small><b>${esc(text)}</b>`;ajusta(c);pulse(c)}}
 function guestUpdate(){
  if(!G||VIEW!=='guest')return;
  const st=G.st,me=gMe(),body=$('#gu-body');
- if(!$('#gu-top'))body.innerHTML=['take','top','rail','main','act','list','board'].map(i=>`<div id="gu-${i}"></div>`).join('');
+ if(!$('#gu-top'))body.innerHTML=['take','top','rail','main','act','modo','list','board'].map(i=>`<div id="gu-${i}"></div>`).join('');
  const slot=(i,h)=>setHTML($('#gu-'+i),h),caja=(t,d,x='')=>`<div class="sec glass"><h2>${t}</h2><p class="sub2">${d}</p>${x}</div>`;
  if(!st){
   const e=G.room.estado?G.room.estado():'',lento=Date.now()-(G.t0||0)>9000,otra='<div class="lbtn"><button class="btn pri" data-otra>Cambiar el código</button><button class="btn gl" data-recarga>Reintentar</button></div>';
@@ -2856,7 +2892,7 @@ function guestUpdate(){
    :e==='p2p'&&lento?caja('No conseguimos conectar con el anfitrión','Comprueba que el código '+esc(G.code)+' es el de su pantalla. Si lo es, tu red no deja conectar los móviles: cambia de wifi a datos, o al revés, y pulsa Reintentar. Si no, que te apunte a mano.',otra)
    :caja(e==='ok'||G.room.connected()?'Conectado':'Conectando…',e==='ok'||G.room.connected()?'Enseguida apareces en la lista del anfitrión.':`Entrando en la sala ${esc(G.code)}.`));return}
  presId=typeof st.pr==='string'?st.pr:null;
- const drawn=st.d||[],ds=new Set(drawn),last=drawn[drawn.length-1]||0,juega=st.ph==='play',auto=st.mk==='auto';
+ const drawn=st.d||[],ds=new Set(drawn),last=drawn[drawn.length-1]||0,juega=st.ph==='play',elige=Array.isArray(st.mn),auto=elige?!G.man:st.mk==='auto';
  const isNew=G.lastLen>=0&&drawn.length>G.lastLen,otra=G.gn!==st.gn;G.lastLen=drawn.length;G.gn=st.gn;
  const mia=isNew&&last&&me&&hasNum(me,last);
  if(voiceOn()&&!CFG.mute){loadPack(P().v).catch(()=>{});if(st.pn&&drawn.length>25)loadPack(presOf(st.pn).v).catch(()=>{})}
@@ -2886,6 +2922,7 @@ function guestUpdate(){
  }
  const len=drawn.length,noL=(st.l||[]).includes(me?.id)||((st.l||[]).length&&st.lb!==len),noD=!(st.l||[]).length||(st.l2||[]).includes(me?.id)||((st.l2||[]).length&&st.l2b!==len);
  slot('act',!me?'':!conCarton?`<div class="rx" style="margin-top:0">${rxHTML(!st.nm)}</div>`:(juega&&!auto?`<div class="claims${st.pz==='l2b'?' three':''}">${st.pz!=='b'?`<button class="btn l" data-claim="l"${noL?' disabled':''}>¡Línea!</button>`:''}${st.pz==='l2b'?`<button class="btn l2" data-claim="d"${noD?' disabled':''}>¡Dos líneas!</button>`:''}<button class="btn grad" data-claim="b"${st.pz==='b'?' style="grid-column:1/-1"':''}>¡Bingo!</button></div>`:'')+(st.ph==='over'?'<p class="shint" style="margin:0">Quien lleva el bombo decide si hay revancha. Tu próximo cartón saldrá aquí solo.</p>':`<div class="rx" style="margin-top:${juega&&!auto?12:0}px">${rxHTML(!st.nm)}</div>`));
+ slot('modo',me&&elige?modoHTML(G.man,'data-modo')+(conCarton?'':`<p class="shint" style="margin-top:8px">${G.man?'Tú tachas los números y cantas línea y bingo. Si cantas sin tenerlo, multa.':'La app tacha los números y canta por ti.'} Puedes cambiarlo durante la partida.</p>`):'');
  /* los demás */
  const isW=id=>(st.b||[]).includes(id),yo=p=>p.id===me?.id,tapa=p=>st.sec&&!yo(p)&&st.ph!=='over';
  const otros=G.ps.filter(p=>p.cards).map(p=>({p,pr:progress(p,ds)})).sort((a,b)=>st.sec?isW(b.p.id)-isW(a.p.id):(isW(a.p.id)?-1:a.pr.bingoLeft)-(isW(b.p.id)?-1:b.pr.bingoLeft));
@@ -2918,14 +2955,15 @@ $('#gu-body').onclick=e=>{
  if(q('[data-otra]')){const c=G.code;try{G.room.leave();sessionStorage.removeItem('bingazo.gs')}catch(x){}G=null;openJoin(c);return}
  if(q('[data-take]')){confirmBox('¿Tomar el bombo?','Sacarás tú las bolas para todos desde este móvil. Tu cartón sigue contando.','Tomar',takeOver,true);return}
  if(q('[data-rep]')){const n=(G.st&&G.st.d||[]).slice(-1)[0];if(n){const c=ballClip(n,G.st.rm);say(c,{now:true,force:true,n,t:rima(n,G.st.rm)})}return}
+ if(b=q('[data-modo]')){pideModo(b.dataset.modo==='man');return}
  if(b=q('[data-pick]')){G.room.presence({pick:b.dataset.pick}).catch(()=>{});toast('Avisando al anfitrión…');return}
  if(b=q('[data-claim]')){if(now-G.claimAt<2500)return;G.claimAt=now;const t=b.dataset.claim;G.room.presence({claim:{t,at:now,gn:G.st.gn,n:(G.st.d||[]).length}}).catch(()=>{});olvida('claim');toast({l:'¡Línea',d:'¡Dos líneas',b:'¡Bingo'}[t]+'! Comprobando…');return}
  if(q('[data-msg]')){msgBox(t=>{showMsg('Tú',t);if(G){G.room.presence({msg:{t,at:Date.now()}}).catch(()=>{});olvida('msg')}});return}
  if(b=q('[data-rx]')){if(now-rxAt<1200)return;rxAt=now;showReact(b.dataset.rx,'Tú');G.room.presence({rx:{k:b.dataset.rx,at:now}}).catch(()=>{});olvida('rx');return}
  if((b=q('.cc'))&&G.st&&G.st.ph==='play'){
-  if(G.st.mk!=='manual'){toast('En automático la app marca sola.');return}
+  if(Array.isArray(G.st.mn)?!G.man:G.st.mk!=='manual'){toast('En automático la app marca sola.');return}
   const m=G.marks[G.st.gn]||(G.marks[G.st.gn]=new Set());
-  if(marca(m,+b.dataset.n,b,G.st.d||[]))try{sessionStorage.setItem('bingazo.gm',JSON.stringify({[G.st.gn]:[...m]}))}catch(x){}
+  if(marca(m,+b.dataset.n,b,G.st.d||[]))guardaMarcas(G.st.gn,m)
  }
 };
 
@@ -2950,7 +2988,7 @@ if(NAT){NAT.atras(atras);NAT.alVolver(()=>{keepAwake();dispatchEvent(new Event('
 /* vuelve a la partida y canta lo que quedara pendiente de una recarga */
 function reanuda(){
  show('game');renderGame();const g=++turno;busy=premio=false;
- if(S.phase==='play'&&S.marking==='auto'&&S.drawn.length&&porCantar(new Set(S.drawn)).length){premio=true;setTimeout(()=>{if(g!==turno)return;premio=false;cantaSola(()=>g===turno&&S.phase==='play')},700)}
+ if(S.phase==='play'&&S.drawn.length&&porCantar(new Set(S.drawn)).length){premio=true;setTimeout(()=>{if(g!==turno)return;premio=false;cantaSola(()=>g===turno&&S.phase==='play')},700)}
 }
 $('#h-new').onclick=()=>{if(S.phase==='play'&&S.drawn.length&&!S.demo)confirmBox('Hay una partida a medias','Si creas otra, la partida en curso se pierde. Los jugadores se quedan apuntados.','Crear otra',openSetup);else openSetup()};
 $('#h-cont').onclick=()=>{callar();reanuda();if(S.phase==='over')showVictory();if(S.mode==='online')hostOpen()};
@@ -2984,7 +3022,7 @@ $('#h-help').onclick=()=>abreHoja('ayuda',`<div class="sheet help" role="dialog"
 </ol>
 <h3 style="margin:24px 0 12px;font-size:20px">Por si quieres más</h3>
 <dl>
-<dt>Automático o a mano</dt><dd>En automático la app tacha y canta los premios. A mano, cada uno marca y canta: si cantas sin tenerlo, multa.</dd>
+<dt>Automático o a mano</dt><dd>Lo elige cada jugador, y puede cambiarlo durante la partida. En automático la app tacha y canta por ti. A mano marcas y cantas tú: si cantas sin tenerlo, multa.</dd>
 <dt>Sacar bolas solo</dt><dd>«Auto» saca la siguiente cuando el presentador termina de hablar. El ritmo se cambia ahí mismo.</dd>
 <dt>Relevo</dt><dd>En cada revancha canta otro presentador, para que no se repitan los chistes. Se apaga en «Voz y ritmo».</dd>
 <dt>Bola de oro</dt><dd>Cada partida esconde un número. Quien lo tenga cuando salga se lleva un punto extra.</dd>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bingazo</title>
 <script>
-/* El juego vive en la carpeta public. Aquí solo se reenvía, con el código de sala incluido, para que los enlaces antiguos sigan valiendo */
-(async()=>{try{const r=await navigator.serviceWorker.getRegistration('./');if(r&&r.scope===new URL('./',location.href).href)await r.unregister()}catch(e){}location.replace('public/'+location.search+location.hash)})();
-</script></head><body><a href="public/">Abrir Bingazo</a></body></html>
+/* Bingazo está ahora en Cloudflare: se reenvía a quien llegue aquí, con el código de sala incluido.
+   Con ?antigua se abre la versión de esta dirección, para sacar una copia de seguridad */
+(async()=>{const vieja=/[?&]antigua\b/.test(location.search);try{const r=await navigator.serviceWorker.getRegistration('./');if(r&&r.scope===new URL('./',location.href).href)await r.unregister()}catch(e){}location.replace((vieja?'public/?antigua':'https://bingazo.kaosenzzo.workers.dev/')+location.hash)})();
+</script></head><body><a href="https://bingazo.kaosenzzo.workers.dev/">Abrir Bingazo</a></body></html>

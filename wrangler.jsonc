@@ -1,0 +1,9 @@
+{
+  // Bingazo: la app (carpeta public) y su servidor de salas, todo en la misma dirección
+  "name": "bingazo",
+  "main": "server/index.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
+}

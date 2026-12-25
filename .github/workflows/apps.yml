@@ -1,0 +1,39 @@
+name: Compilar las apps
+on:
+  push:
+    branches: [main]
+    paths: ['tienda/**', '.github/workflows/apps.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apps
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: tienda } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npx cap sync android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+        working-directory: tienda/android
+      - uses: actions/upload-artifact@v4
+        with: { name: bingazo-android-prueba, path: tienda/android/app/build/outputs/apk/debug/app-debug.apk }
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: tienda } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx cap sync ios
+      - run: xcodebuild -version && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

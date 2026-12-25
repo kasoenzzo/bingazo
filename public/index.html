@@ -58,6 +58,7 @@ body.xmas.v-home #snow{animation:snow 24s linear infinite}
 .mini-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#00000040;box-shadow:inset 0 0 0 1px #ffffff17}
 .mini-seg button{min-height:36px;padding:0 13px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute);white-space:nowrap}
 .mini-seg button[aria-pressed=true]{background:#fff;color:#15101f}
+.rule.pila{display:block}.rule.pila .mini-seg{display:flex;margin-top:10px}.rule.pila .mini-seg button{flex:1 1 auto;padding:0 6px}
 .sw{position:relative;width:52px;height:32px;flex:none;border-radius:32px;background:#ffffff33;transition:background .25s}
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #0006;transition:transform .28s var(--spring)}
 [aria-checked=true] .sw{background:var(--green)}[aria-checked=true] .sw::after{transform:translateX(20px)}
@@ -1699,7 +1700,15 @@ const frase=(k,p)=>{const m=/^([a-z]+)(\d+)$/.exec(k||''),f=m&&(p||P()).f[m[1]];
 const bolsas={};
 function rc(k){const p=P(),id=p.id+k;if(!bolsas[id]||!bolsas[id].length)bolsas[id]=shuffle(p.f[k].map((_,i)=>i+1));return k+bolsas[id].pop()}
 /* lo que se lee en el bocadillo: el chiste (el número ya está en la cabecera), o solo el número si se ha elegido ir al grano */
-const textoCap=(n,mode)=>modoRima()==='no'?soloNum(n):chiste(rima(n,mode));
+const textoCap=(n,mode)=>{const m=modoRima();return m==='no'||(m==='alt'&&!tocaChiste(n))?soloNum(n):chiste(rima(n,mode))};
+/* «Alterno»: chiste en una de cada tres bolas, más o menos. Nunca dos seguidos ni más de tres números seguidos.
+   Sale de la partida y del orden de la bola, así que la voz, el bocadillo y los móviles de los invitados coinciden siempre */
+function tocaChiste(n){
+ const g=VIEW==='guest'&&G&&G.st,d=(g?G.st.d:S&&S.drawn)||[],i=d.indexOf(n);if(i<0)return true;
+ let x=((g?G.st.gn:S.gameNo)|0)*7919+(d[0]|0)*104729+1,p=x%2;
+ while(p<i){x=(x*48271)%2147483647;p+=2+x%3}
+ return p===i;
+}
 const ballClip=(n,mode)=>(pica(n,mode)?'bp':'b')+n;
 
 /* --- relevo: en cada revancha canta otro, y nadie repite hasta que han pasado los seis --- */
@@ -1813,9 +1822,9 @@ function say(k,o={}){
   vq.push(it);pump();
  });
 }
-/* la bola: número y rima. CFG.rim: 'si' siempre · 'una' cada rima solo una vez por noche · 'no' solo el número */
+/* la bola: número y rima. CFG.rim: 'si' siempre · 'alt' unas bolas con chiste y otras solo con el número · 'una' cada rima solo una vez por noche · 'no' solo el número */
 function sayBola(n,mode){
- const k=ballClip(n,mode),v=P().v,ya=SESS.said||(SESS.said=[]),mr=modoRima(),corto=mr==='no'||(mr==='una'&&ya.includes(v+k));
+ const k=ballClip(n,mode),v=P().v,ya=SESS.said||(SESS.said=[]),mr=modoRima(),corto=mr==='no'||(mr==='alt'&&!tocaChiste(n))||(mr==='una'&&ya.includes(v+k));
  if(!corto&&!ya.includes(v+k))ya.push(v+k);
  return say(k,{now:true,n,t:corto?soloNum(n):rima(n,mode),cut:corto?vox(v)[k].num:0});
 }
@@ -1858,7 +1867,7 @@ function openPresenters(){
  <div class="pgrid">${PRES.map(x=>`<button class="pcard${x.id===p.id?' live':''}" data-pres="${x.id}" data-vox="${x.v}" aria-pressed="${x.id===p.id}">${avt(x)}<b>${esc(x.name)}</b></button>`).join('')}</div>
  <p class="pdesc" id="pr-st" data-v="${p.v}">${esc(packTxt(p.v)||p.desc)}</p>
  <button class="rule" data-a="tur" role="switch" aria-checked="${porTurnos()}" style="width:100%;text-align:left"><span>Relevo en cada revancha<small>Cada partida la canta otro, y así no se repiten los chistes</small></span><i class="sw"></i></button>
- <div class="rule"><span>Qué dice en cada bola<small>${{si:'El número y su chiste',una:'Cada chiste, una vez por noche; después, solo el número',no:'Solo el número. Para ir al grano'}[CFG.rim||'si']}</small></span><div class="mini-seg" id="prim">${[['si','Chiste'],['una','Sin repetir'],['no','Número']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(CFG.rim||'si')===v}">${t}</button>`).join('')}</div></div>
+ <div class="rule pila"><span>Qué dice en cada bola<small>${{si:'El número y su chiste, siempre',alt:'Solo el número, y un chiste cada tres bolas más o menos',una:'Cada chiste, una vez por noche; después, solo el número',no:'Solo el número. Para ir al grano'}[CFG.rim||'si']}</small></span><div class="mini-seg" id="prim">${[['si','Chiste'],['alt','Alterno'],['una','Sin repetir'],['no','Número']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(CFG.rim||'si')===v}">${t}</button>`).join('')}</div></div>
  <div class="rule"><span>Ritmo<small>De la voz y del modo automático</small></span><div class="mini-seg" id="prate">${Object.entries(PACE).map(([k,x])=>`<button data-v="${k}" aria-pressed="${(CFG.pace||'n')===k}">${x.n}</button>`).join('')}</div></div>
  <button class="rule" data-a="com" role="switch" aria-checked="${CFG.comment!==false}" style="width:100%;text-align:left"><span>Comentarios entre bolas<small>De vez en cuando suelta una de las suyas</small></span><i class="sw"></i></button></div>`;
  packProg(p.v);
@@ -2074,7 +2083,7 @@ function startGame(){
  broadcast(true);
 }
 function setCap(small,text,quieto){const c=$('#g-cap');c.innerHTML=`<small>${esc(gr(small))}</small><b>${esc(text)}</b>`;ajusta(c);if(!quieto)pulse(c)}
-const capBola=(n,q)=>setCap(`Bola ${S.drawn.indexOf(n)+1} · el ${n}`,textoCap(n),q);
+const capBola=(n,q,todo)=>setCap(`Bola ${S.drawn.indexOf(n)+1} · el ${n}`,todo?chiste(rima(n)):textoCap(n),q);
 function pintaBola(n,cls=''){
  const b=$('#ball');$('#g-stage').style.setProperty('--hc',n?ballColor(n):'#ff9f0a');
  if(!n){b.className='ball no';return}
@@ -2319,7 +2328,7 @@ function scheduleAuto(){
 }
 function startCd(ms){const e=$('#g-cd').style;e.transition='none';e.transform='scaleX(0)';void $('#g-cd').offsetWidth;e.transition=`transform ${ms}ms linear`;e.transform='scaleX(1)'}
 function stopCd(){const e=$('#g-cd').style;e.transition='none';e.transform='scaleX(0)'}
-function repite(n){if(!n||busy)return;const k=ballClip(n);capBola(n);say(k,{now:true,n,t:rima(n),force:true})}
+function repite(n){if(!n||busy)return;const k=ballClip(n);capBola(n,0,true);say(k,{now:true,n,t:rima(n),force:true})}
 $('#draw').onclick=draw;
 $('#g-drum').onclick=()=>{const n=ultima();if(n)repite(n);else draw()};
 $('#ball').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();repite(ultima())}};

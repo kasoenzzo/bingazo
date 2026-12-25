@@ -1471,14 +1471,14 @@ const IC={
 /* ================= estado ================= */
 const KEY='bingazo.v2';
 const fresh=()=>({mode:'local',marking:'auto',bote:0,players:[],pool:[],drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'setup',startedAt:0,endedAt:0,gameNo:0,warned:[],falsos:[],code:'',pending:[],evt:null,lastQ:0,line2:[],line2Ball:0,split:'b',cpp:1,prizes:'lb',rimas:'familiar',strict:'si',sec:'vis',jack:'no',gen:0,place:'juntos',sig:''});
-let S=fresh(),SESS={history:[],tally:{}},CFG={sound:true,voice:true,mute:false,pace:'n',rim:'si',auto:false},VIEW='home',G=null;
+let S=fresh(),SESS={history:[],tally:{}},CFG={sound:true,voice:true,mute:false,pace:'n',rim:'alt',auto:false},VIEW='home',G=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,SESS,CFG}));sessionStorage.setItem('bingazo.view',VIEW==='guest'||VIEW==='join'?'home':VIEW)}catch(e){}}
 function load(d){
  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}}
  if(d&&d.S&&Array.isArray(d.S.players)){S=Object.assign(fresh(),d.S);S.players.forEach(p=>{if(p.card&&!p.cards){p.cards=[p.card];p.series=[p.serie||'']}delete p.card})}
  if(d&&d.SESS)SESS=Object.assign({history:[],tally:{}},d.SESS);
  if(!SESS.night)SESS.night=nightKey();else if(SESS.night!==nightKey())archiveNight();
- if(d&&d.CFG)CFG=Object.assign(CFG,d.CFG);
+ if(d&&d.CFG){CFG=Object.assign(CFG,d.CFG);if(!d.CFG.alt&&CFG.rim==='si')CFG.rim='alt'}CFG.alt=1; /* una sola vez: «Alterno» pasa a ser lo normal también para quien ya tenía la app */
  /* ajustes de versiones anteriores: presentadores retirados y velocidad en segundos */
  CFG.presenter=presOf(CFG.presenter).id;if(CFG.speed){CFG.pace=CFG.speed<=4?'r':CFG.speed>=9?'t':'n';delete CFG.speed;delete CFG.rate}
  CFG.auto=false;document.body.classList.toggle('tv',!!CFG.tv);if(TIENDA)Object.assign(S,{bote:0,jack:'no',rimas:'familiar'});
@@ -1723,7 +1723,7 @@ const cargaSig=()=>{const p=S.sig&&presOf(S.sig);if(p&&porTurnos()&&!(navigator.
 const PACE={t:{n:'Tranquilo',v:.93,gap:3400},n:{n:'Normal',v:1,gap:1700},r:{n:'Rápido',v:1.22,gap:250}};
 /* en el móvil de un invitado mandan el ritmo y el modo de rimas del anfitrión */
 const deG=k=>VIEW==='guest'&&G&&G.st?G.st[k]:0;
-const pace=()=>PACE[deG('pa')||CFG.pace]||PACE.n,modoRima=()=>deG('rim')||CFG.rim||'si';
+const pace=()=>PACE[deG('pa')||CFG.pace]||PACE.n,modoRima=()=>deG('rim')||CFG.rim||'alt';
 
 /* ================= archivos de voz ================= */
 const VV='-2.mp3'; /* cambia de número si se regraba algo: así nadie oye un archivo antiguo */
@@ -1867,7 +1867,7 @@ function openPresenters(){
  <div class="pgrid">${PRES.map(x=>`<button class="pcard${x.id===p.id?' live':''}" data-pres="${x.id}" data-vox="${x.v}" aria-pressed="${x.id===p.id}">${avt(x)}<b>${esc(x.name)}</b></button>`).join('')}</div>
  <p class="pdesc" id="pr-st" data-v="${p.v}">${esc(packTxt(p.v)||p.desc)}</p>
  <button class="rule" data-a="tur" role="switch" aria-checked="${porTurnos()}" style="width:100%;text-align:left"><span>Relevo en cada revancha<small>Cada partida la canta otro, y así no se repiten los chistes</small></span><i class="sw"></i></button>
- <div class="rule pila"><span>Qué dice en cada bola<small>${{si:'El número y su chiste, siempre',alt:'Solo el número, y un chiste cada tres bolas más o menos',una:'Cada chiste, una vez por noche; después, solo el número',no:'Solo el número. Para ir al grano'}[CFG.rim||'si']}</small></span><div class="mini-seg" id="prim">${[['si','Chiste'],['alt','Alterno'],['una','Sin repetir'],['no','Número']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(CFG.rim||'si')===v}">${t}</button>`).join('')}</div></div>
+ <div class="rule pila"><span>Qué dice en cada bola<small>${{si:'El número y su chiste, siempre',alt:'Solo el número, y un chiste cada tres bolas más o menos',una:'Cada chiste, una vez por noche; después, solo el número',no:'Solo el número. Para ir al grano'}[CFG.rim||'alt']}</small></span><div class="mini-seg" id="prim">${[['alt','Alterno'],['si','Chiste'],['una','Sin repetir'],['no','Número']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(CFG.rim||'alt')===v}">${t}</button>`).join('')}</div></div>
  <div class="rule"><span>Ritmo<small>De la voz y del modo automático</small></span><div class="mini-seg" id="prate">${Object.entries(PACE).map(([k,x])=>`<button data-v="${k}" aria-pressed="${(CFG.pace||'n')===k}">${x.n}</button>`).join('')}</div></div>
  <button class="rule" data-a="com" role="switch" aria-checked="${CFG.comment!==false}" style="width:100%;text-align:left"><span>Comentarios entre bolas<small>De vez en cuando suelta una de las suyas</small></span><i class="sw"></i></button></div>`;
  packProg(p.v);
@@ -2805,7 +2805,7 @@ function broadcast(full){if(!RN||S.mode!=='online')return;if(full)rosterDirty=tr
 function sendNow(){
  if(!RN)return;
  const f={};S.players.forEach(p=>{if(p.falsos)f[p.id]=p.falsos});
- RN.emit('st',{v:2,code:S.code,gn:S.gameNo,ph:S.phase,mk:S.marking,d:S.drawn,l:S.line,lb:S.lineBall,l2:S.line2||[],l2b:S.line2Ball||0,b:S.bingo,bb:S.bingoBall,f,ev:S.evt,np:S.players.length,pr:P().id,pn:S.sig||'',nm:TIENDA?1:0,rim:CFG.rim||'si',pa:CFG.pace||'n',bote:S.bote||0,pz:S.prizes,rm:S.rimas,cpp:S.cpp,sk:S.strict,sec:S.sec==='sec',jk:S.jack,pl:S.place==='lejos'?1:0,gen:S.gen|0,go:!!S.goldOut,gi:S.goldIds||[],gd:S.goldOut?S.gold:0,...(S.phase==='over'?{rk:ranking().slice(0,5).map(o=>[o.n,o.pts]),ac:accounts().slice(0,12)}:{})}).catch(e=>{if(e&&e.code==='not_permitted'){hostClose();renderLobby('Solo quien puede editar este artefacto puede abrir una sala online.')}});
+ RN.emit('st',{v:2,code:S.code,gn:S.gameNo,ph:S.phase,mk:S.marking,d:S.drawn,l:S.line,lb:S.lineBall,l2:S.line2||[],l2b:S.line2Ball||0,b:S.bingo,bb:S.bingoBall,f,ev:S.evt,np:S.players.length,pr:P().id,pn:S.sig||'',nm:TIENDA?1:0,rim:CFG.rim||'alt',pa:CFG.pace||'n',bote:S.bote||0,pz:S.prizes,rm:S.rimas,cpp:S.cpp,sk:S.strict,sec:S.sec==='sec',jk:S.jack,pl:S.place==='lejos'?1:0,gen:S.gen|0,go:!!S.goldOut,gi:S.goldIds||[],gd:S.goldOut?S.gold:0,...(S.phase==='over'?{rk:ranking().slice(0,5).map(o=>[o.n,o.pts]),ac:accounts().slice(0,12)}:{})}).catch(e=>{if(e&&e.code==='not_permitted'){hostClose();renderLobby('Solo quien puede editar este artefacto puede abrir una sala online.')}});
  if(rosterDirty){
   rosterDirty=false;
   const ps=S.players.map(p=>({i:p.id,n:p.name,c:p.color,s:(p.series||[]).join(','),k:(p.cards||[]).map(encCard).join(''),g:p.gid||''}));

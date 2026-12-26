@@ -27,7 +27,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: bingazo-android-prueba, path: tienda/android/app/build/outputs/apk/debug/app-debug.apk }
   iphone:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 40
     defaults: { run: { working-directory: tienda } }
     steps:
@@ -36,4 +36,5 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npx cap sync ios
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - run: xcodebuild -version && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

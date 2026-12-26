@@ -175,7 +175,7 @@ body.xmas .xbadge{display:block}
 .addrow .fi button{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--mute)}.addrow .fi svg{width:23px;height:23px}
 #s-add{min-height:52px;padding:0 20px}
 .roster{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.pl{display:flex;align-items:center;max-width:100%;padding:4px;border-radius:999px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff1f}
+.pl{display:flex;flex-wrap:wrap;align-items:center;max-width:100%;padding:4px;border-radius:24px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff1f}
 .pl.new{animation:pop .45s var(--spring)}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .pl .nm{min-height:36px;padding:0 2px 0 9px;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -358,7 +358,9 @@ body.xmas .xbadge{display:block}
 .claims.three{grid-template-columns:1fr 1.25fr 1fr;gap:8px}.claims.three .btn{font-size:17px;padding:0 6px}
 .claims .btn.l{background:#ffd60a;color:#231a00;box-shadow:inset 0 1px 0 #ffffffa6,0 14px 30px -16px #ffd60a}
 .claims .btn.l2{background:#64d2ff;color:#00222e;box-shadow:inset 0 1px 0 #ffffffa6,0 14px 30px -16px #64d2ff}
-.gboard summary{cursor:pointer;font-weight:650;list-style:none;display:flex;justify-content:space-between}.gboard summary::-webkit-details-marker{display:none}.gboard summary::after{content:'Ver';color:#ffd0a8}.gboard[open] summary::after{content:'Cerrar'}.gboard[open] summary{margin-bottom:12px}
+.gboard{padding:8px 14px 8px 8px;border-radius:26px}.gboard summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px}.gboard summary::-webkit-details-marker{display:none}.gboard summary::after{content:'Tablero';color:#ffd0a8;flex:none}.gboard[open] summary::after{content:'Cerrar'}.gboard .rail{flex:1;min-width:0;margin:0;padding:0}.gboard .rail .ball{--s:36px}.gboard>p{margin:10px 6px 8px;font-size:14.5px;color:var(--mute)}.gboard .board{margin-left:6px}
+.elh{display:flex;align-items:center;justify-content:space-between;gap:12px}.elh h3{margin:0}.elh .btn{min-height:40px;padding:0 16px;font-size:14.5px}.elige .modos{margin:12px 0}.elc{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.ec{display:block;width:100%;padding:0;text-align:left;opacity:.62;transition:opacity .2s,box-shadow .2s}.ec.si{opacity:1;box-shadow:0 0 0 3px #fff,0 14px 34px -14px #000}.ec .ch span{font-size:13px}#gu-elige:empty,#gu-board:empty{display:none}
 .pickl{display:grid;gap:8px;margin-top:12px}
 .shint{margin:12px 0 0;font-size:14.5px;color:var(--mute);text-align:center;text-wrap:balance}
 
@@ -585,13 +587,13 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
     </div>
     <div class="sec glass">
      <h3>Reglas</h3>
-     <div class="rule"><span>Cartones por jugador</span><div class="mini-seg" id="s-cards"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
      <div class="rule"><span>Chistes<small>Los picantes, sin niños delante</small></span><div class="mini-seg" id="s-rimas"><button data-v="familiar">Familiares</button><button data-v="picante">Picantes</button></div></div>
      <details class="more" id="s-more"><summary><span>Premios, bote y más<small id="s-more-t"></small></span></summary>
      <div class="rule"><span>Premios</span><div class="mini-seg" id="s-prizes"><button data-v="lb">Línea y bingo</button><button data-v="l2b">Tres premios</button><button data-v="b">Solo bingo</button></div></div>
      <div class="rule"><span>Bote por cartón<small id="s-bote-t"></small></span><input class="field" id="s-bote" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0 €" aria-label="Bote por cartón en euros" style="width:104px;flex:none;min-height:46px"></div>
      <div class="rule" id="r-split"><span>Reparto del bote<small>Línea / bingo</small></span><div class="mini-seg" id="s-split"><button data-v="a">20/80</button><button data-v="b">30/70</button><button data-v="c">40/60</button></div></div>
      <div class="rule" id="r-jack"><span>Bote acumulado<small>Se guarda el 10 % de cada bote. Se lo lleva quien cante bingo en esas bolas o menos</small></span><div class="mini-seg" id="s-jack"><button data-v="no">No</button><button data-v="40">40</button><button data-v="45">45</button><button data-v="50">50</button></div></div>
+     <div class="rule"><span>Bola de oro<small>Un número escondido da un punto extra a quien lo tenga</small></span><div class="mini-seg" id="s-oro"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
      <div class="rule" id="r-strict"><span>Cantar a tiempo<small>Quien marca a mano tiene que cantar antes de la siguiente bola</small></span><div class="mini-seg" id="s-strict"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
      <div class="rule" id="r-sec"><span>Lo que le falta a cada uno<small id="s-sec-t"></small></span><div class="mini-seg" id="s-sec"><button data-v="sec">Solo anfitrión</button><button data-v="vis">Todos</button></div></div>
      <p class="note">La app solo apunta quién ha pagado y quién gana. No cobra ni mueve dinero.</p>
@@ -1472,12 +1474,12 @@ const IC={
 
 /* ================= estado ================= */
 const KEY='bingazo.v2';
-const fresh=()=>({mode:'local',bote:0,players:[],pool:[],drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'setup',startedAt:0,endedAt:0,gameNo:0,warned:[],falsos:[],code:'',pending:[],evt:null,lastQ:0,line2:[],line2Ball:0,split:'b',cpp:1,prizes:'lb',rimas:'familiar',strict:'si',sec:'sec',jack:'no',gen:0,place:'juntos',sig:''});
+const fresh=()=>({mode:'local',bote:0,players:[],pool:[],drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'setup',startedAt:0,endedAt:0,gameNo:0,warned:[],falsos:[],code:'',pending:[],evt:null,lastQ:0,line2:[],line2Ball:0,split:'b',oro:'si',prizes:'lb',rimas:'familiar',strict:'si',sec:'sec',jack:'no',gen:0,place:'juntos',sig:''});
 let S=fresh(),SESS={history:[],tally:{}},CFG={sound:true,voice:true,mute:false,pace:'n',rim:'alt',auto:false},VIEW='home',G=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,SESS,CFG}));sessionStorage.setItem('bingazo.view',VIEW==='guest'||VIEW==='join'?'home':VIEW)}catch(e){}}
 function load(d){
  if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){d=null}}
- if(d&&d.S&&Array.isArray(d.S.players)){S=Object.assign(fresh(),d.S);S.players.forEach(p=>{if(p.card&&!p.cards){p.cards=[p.card];p.series=[p.serie||'']}delete p.card});if(S.marking){if(S.marking==='manual')S.players.forEach(p=>p.man=true);delete S.marking}/* antes se elegía para toda la mesa */}
+ if(d&&d.S&&Array.isArray(d.S.players)){S=Object.assign(fresh(),d.S);S.players.forEach(p=>{if(p.card&&!p.cards){p.cards=[p.card];p.series=[p.serie||'']}delete p.card});if(S.cpp){if(S.cpp>1)S.players.forEach(p=>{p.nc=p.nc||S.cpp});delete S.cpp}if(S.marking){if(S.marking==='manual')S.players.forEach(p=>p.man=true);delete S.marking}/* antes se elegía para toda la mesa */}
  if(d&&d.SESS)SESS=Object.assign({history:[],tally:{}},d.SESS);
  if(!SESS.night)SESS.night=nightKey();else if(SESS.night!==nightKey())archiveNight();
  if(d&&d.CFG){CFG=Object.assign(CFG,d.CFG);if(!d.CFG.alt&&CFG.rim==='si')CFG.rim='alt'}CFG.alt=1;if(!CFG.sec){CFG.sec=1;S.sec='sec'} /* una sola vez: «Alterno» pasa a ser lo normal también para quien ya tenía la app */
@@ -1538,12 +1540,25 @@ function settle(ws){
  return{net,pot,lineShare,twoShare,bingoShare,jackWon};
 }
 function accounts(){if(TIENDA)return[];const a={};for(const h of SESS.history)for(const[n,v]of Object.entries(h.money||{}))a[n]=(a[n]||0)+v;return Object.entries(a).sort((x,y)=>y[1]-x[1])}
-const totalCards=()=>S.players.reduce((a,p)=>a+(p.cards?p.cards.length:(S.cpp||1)),0);
-function dealCards(){
- const seen=new Set();
- for(const p of S.players){p.cards=[];p.series=[];for(let c=0;c<(S.cpp||1);c++){let g,k;do{g=makeCard();k=cardNums(g).join(',')}while(seen.has(k));seen.add(k);p.cards.push(g);p.series.push(String(10000+rnd(90000)))}p.marks=[];p.desde=0;p.falsos=0;delete p.card}
+/* cuántos cartones lleva cada uno: lo decide el jugador (p.nc), y p.prox guarda los que ha elegido para la partida gn */
+const nCart=p=>p.cards&&p.cards.length?p.cards.length:p.nc||1;
+const cartTxt=n=>plural(n,'cartón','cartones');
+const totalCards=()=>S.players.reduce((a,p)=>a+nCart(p),0);
+const huella=g=>cardNums(g).join(',');
+function reparte(p,seen,gn){
+ const pre=p.prox&&p.prox.gn===gn?p.prox.cards:[],n=pre.length||p.nc||1;p.cards=[];p.series=[];
+ for(let c=0;c<n;c++){let g=pre[c];while(!g||seen.has(huella(g)))g=makeCard();seen.add(huella(g));p.cards.push(g);p.series.push(String(10000+rnd(90000)))}
+ p.nc=n;p.prox=p.el=null;p.marks=[];p.desde=0;p.falsos=0;delete p.card;
 }
-function dealOne(p){const seen=new Set();S.players.forEach(x=>(x.cards||[]).forEach(g=>seen.add(cardNums(g).join(','))));p.cards=[];p.series=[];for(let c=0;c<(S.cpp||1);c++){let g,k;do{g=makeCard();k=cardNums(g).join(',')}while(seen.has(k));seen.add(k);p.cards.push(g);p.series.push(String(10000+rnd(90000)))}p.marks=[];p.desde=0;p.falsos=0}
+function dealCards(){const seen=new Set();for(const p of S.players)reparte(p,seen,(S.gameNo||0)+1)}
+function dealOne(p){const seen=new Set();S.players.forEach(x=>(x.cards||[]).forEach(g=>seen.add(huella(g))));reparte(p,seen,S.gameNo)}
+/* elegir entre tres: n es con cuántos se juega y sel, cuáles */
+const nuevaEl=n=>({c:[0,1,2].map(makeCard),n,sel:[0,1,2].slice(0,n)});
+const otrasEl=e=>{e.c=[0,1,2].map(makeCard)};
+function numEl(e,n){e.n=n;while(e.sel.length>n)e.sel.shift();for(let i=0;e.sel.length<n&&i<3;i++)if(!e.sel.includes(i))e.sel.push(i)}
+function tocaEl(e,i){if(e.sel.includes(i))return;e.sel.push(i);while(e.sel.length>e.n)e.sel.shift()}
+const cartasEl=e=>[...e.sel].sort().map(i=>e.c[i]);
+const valeCarton=g=>g.length===3&&g.every(r=>r.length===9&&r.filter(Boolean).length===5)&&new Set(cardNums(g)).size===15&&g.every(r=>r.every((n,c)=>!n||(n>=(c?c*10:1)&&n<=(c===8?90:c*10+9))));
 const encCard=g=>g?g.flat().map(n=>String(n).padStart(2,'0')).join(''):'';
 const decCards=s=>{if(typeof s!=='string'||!s.length||s.length%54||s.length>162)return null;const out=[];for(let i=0;i<s.length;i+=54){const c=decCard(s.slice(i,i+54));if(!c)return null;out.push(c)}return out};
 const decCard=s=>{if(typeof s!=='string'||s.length!==54)return null;const a=[];for(let i=0;i<27;i++){const n=parseInt(s.substr(i*2,2),10);if(!(n>=0&&n<=90))return null;a.push(n)}return[a.slice(0,9),a.slice(9,18),a.slice(18)]};
@@ -1554,7 +1569,7 @@ function addPlayer(name,gid){
  if(S.players.length>=60){toast('Sesenta jugadores. No cabe nadie más.');return null}
  const usedC=S.players.map(p=>p.color);
  let color=COLORS.findIndex((c,i)=>!usedC.includes(i));if(color<0)color=S.players.length%COLORS.length;
- const p={id:uid(),name,color,cards:null,series:[],marks:[],man:false,desde:0,falsos:0,gid:gid||null,on:false};
+ const p={id:uid(),name,color,cards:null,series:[],marks:[],nc:1,man:false,desde:0,falsos:0,gid:gid||null,on:false};
  S.players.push(p);lastAdded=p.id;return p;
 }
 const byId=id=>S.players.find(p=>p.id===id);
@@ -2002,10 +2017,10 @@ const setHTML=(e,h)=>{if(e._h===h)return false;e._h=h;e.innerHTML=h;return true}
 const segs=(id,v)=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
 function openSetup(){
  if(S.demo)S=fresh();
- if(S.phase!=='setup'){const keep=S.players.map(p=>({...p,cards:null,marks:[]}));const keepS={mode:S.mode,bote:S.bote,code:S.code,gameNo:S.gameNo,cpp:S.cpp,prizes:S.prizes,split:S.split,rimas:S.rimas,strict:S.strict,sec:S.sec,jack:S.jack,place:S.place,gen:S.gen,kicked:S.kicked||[]};S=fresh();Object.assign(S,keepS,{players:keep})}
+ if(S.phase!=='setup'){const keep=S.players.map(p=>({...p,cards:null,marks:[],nc:nCart(p),prox:null,el:null}));const keepS={mode:S.mode,bote:S.bote,code:S.code,gameNo:S.gameNo,oro:S.oro,prizes:S.prizes,split:S.split,rimas:S.rimas,strict:S.strict,sec:S.sec,jack:S.jack,place:S.place,gen:S.gen,kicked:S.kicked||[]};S=fresh();Object.assign(S,keepS,{players:keep})}
  turno++;callar();show('setup');renderSetup();if(S.mode==='online')hostOpen();loadPack(P().v).catch(()=>{});
 }
-const REGLAS=[['#s-cards','cpp',1],['#s-prizes','prizes',0],['#s-rimas','rimas',0],['#s-strict','strict',0],['#s-sec','sec',0],['#s-jack','jack',0],['#s-split','split',0]];
+const REGLAS=[['#s-oro','oro',0],['#s-prizes','prizes',0],['#s-rimas','rimas',0],['#s-strict','strict',0],['#s-sec','sec',0],['#s-jack','jack',0],['#s-split','split',0]];
 /* en las tiendas no hay dinero ni chistes picantes, tampoco si llegan de una copia o de una partida ajena */
 function sinDinero(){if(TIENDA)Object.assign(S,{bote:0,jack:'no',split:'b',rimas:'familiar'})}
 function renderSetup(){
@@ -2032,11 +2047,11 @@ const cambioLista=()=>{save();renderRoster();broadcast(true)};
 const repetido=(v,yo)=>S.players.some(p=>p!==yo&&p.name.toLowerCase()===v.toLowerCase());
 function renderRoster(){
  const n=S.players.length;
- $('#s-roster').innerHTML=n?S.players.map(p=>`<li class="pl${p.id===lastAdded?' new':''}">${avatar(p,'button',` data-col="${p.id}" aria-label="Cambiar el color de ${esc(p.name)}" title="Cambiar color"`)}<button class="nm" data-ren="${p.id}" title="Cambiar nombre">${esc(p.name)}${p.on?'<i class="dot on" title="Conectado"></i>':p.gid?'<i class="dot" title="Desconectado"></i>':''}</button>${S.bote?`<button class="pay${p.paid?' on':''}" data-pay="${p.id}">${p.paid?'Pagado':'Debe '+eur(S.bote*(S.cpp||1))}</button>`:''}${enSuMovil(p)?`<span class="modo fijo" title="Lo elige en su móvil">${p.man?'A mano':'Auto'}</span>`:`<button class="modo${p.man?' on':''}" data-man="${p.id}" aria-label="${esc(p.name)} marca ${p.man?'a mano':'en automático'}. Cambiar">${p.man?'A mano':'Auto'}</button>`}<button class="x" data-del="${p.id}" aria-label="Quitar a ${esc(p.name)}">${IC.x}</button></li>`).join(''):`<li class="empty">${S.mode==='online'?'Apúntate tú si también juegas. Los demás aparecen aquí en cuanto entren desde su móvil.':'Apunta a los que vais a jugar. Hacen falta al menos dos.'}</li>`;
+ $('#s-roster').innerHTML=n?S.players.map(p=>`<li class="pl${p.id===lastAdded?' new':''}">${avatar(p,'button',` data-col="${p.id}" aria-label="Cambiar el color de ${esc(p.name)}" title="Cambiar color"`)}<button class="nm" data-ren="${p.id}" title="Cambiar nombre">${esc(p.name)}${p.on?'<i class="dot on" title="Conectado"></i>':p.gid?'<i class="dot" title="Desconectado"></i>':''}</button>${S.bote?`<button class="pay${p.paid?' on':''}" data-pay="${p.id}">${p.paid?'Pagado':'Debe '+eur(S.bote*nCart(p))}</button>`:''}${enSuMovil(p)?`<span class="modo fijo" title="Los elige en su móvil">${cartTxt(nCart(p))}</span>`:`<button class="modo" data-car="${p.id}" aria-label="Cartones de ${esc(p.name)}: ${nCart(p)}. Elegir">${cartTxt(nCart(p))}</button>`}${enSuMovil(p)?`<span class="modo fijo" title="Lo elige en su móvil">${p.man?'A mano':'Auto'}</span>`:`<button class="modo${p.man?' on':''}" data-man="${p.id}" aria-label="${esc(p.name)} marca ${p.man?'a mano':'en automático'}. Cambiar">${p.man?'A mano':'Auto'}</button>`}<button class="x" data-del="${p.id}" aria-label="Quitar a ${esc(p.name)}">${IC.x}</button></li>`).join(''):`<li class="empty">${S.mode==='online'?'Apúntate tú si también juegas. Los demás aparecen aquí en cuanto entren desde su móvil.':'Apunta a los que vais a jugar. Hacen falta al menos dos.'}</li>`;
  lastAdded='';
- $('#s-mark-t').hidden=!n;$('#s-mark-t').textContent=S.mode==='online'?'Cada jugador elige en su móvil si la app le marca los números o los marca a mano. Si alguien juega sin móvil, toca «Auto» en su nombre.':'La app marca sola los cartones. Si alguien prefiere marcar a mano, toca «Auto» en su nombre.';
+ $('#s-mark-t').hidden=!n;$('#s-mark-t').textContent=S.mode==='online'?'Cada jugador elige en su móvil sus cartones y si los marca la app o él. Para quien juegue sin móvil, elígelo tú tocando junto a su nombre.':'Junto a cada nombre se elige con qué cartones juega y si los marca la app («Auto») o él.';
  $('#s-count').textContent=n;$('#s-save').hidden=$('#s-clear').hidden=n<2;$('#s-fill').hidden=n>1;$('#s-start').disabled=n<2;
- const c=n*(S.cpp||1);$('#s-hint').textContent=n<2?(n?'Falta al menos un jugador más':'Añade al menos dos jugadores'):`${n} jugadores · ${c} cartones distintos`;
+ const c=totalCards();$('#s-hint').textContent=n<2?(n?'Falta al menos un jugador más':'Añade al menos dos jugadores'):`${n} jugadores · ${c} cartones distintos`;
 }
 function doAdd(){
  const i=$('#s-name');
@@ -2054,6 +2069,7 @@ $('#s-roster').onclick=e=>{
  const q=k=>{const b=e.target.closest(`[data-${k}]`);return b&&byId(b.dataset[k])};let p;
  if(p=q('col')){const usados=S.players.map(x=>x.color);let c=p.color;for(let i=0;i<COLORS.length;i++){c=(c+1)%COLORS.length;if(!usados.includes(c))break}p.color=c;cambioLista();return}
  if(p=q('ren')){askText({t:'Cambiar nombre',v:p.name},v=>{v=clean(v);if(!v)return false;if(repetido(v,p)){toast('Ese nombre ya está cogido.');return false}p.name=v;cambioLista()});return}
+ if(p=q('car')){eligeCartones(p);return}
  if(p=q('man')){ponModo(p,!p.man);renderSetup();SFX.tick();return}
  if(p=q('pay')){p.paid=!p.paid;save();renderRoster();return}
  if(p=q('del')){if(p.gid){S.kicked=(S.kicked||[]).concat(p.gid);toast(`${p.name} fuera de la sala`)}S.players=S.players.filter(x=>x!==p);cambioLista()}
@@ -2075,7 +2091,7 @@ function startGame(){
  if(S.players.length<2)return;
  S.pending.forEach(x=>{if(!S.players.some(p=>p.gid===x.g))addPlayer(x.name,x.g)});S.pending=[];
  dealCards();S.pool=shuffle(Array.from({length:90},(_,i)=>i+1));
- Object.assign(S,{line2:[],line2Ball:0,drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'play',startedAt:Date.now(),endedAt:0,warned:[],falsos:[],evt:null,lastQ:0,lastT:0,gold:rnd(90)+1,goldIds:[],goldOut:false,money:null});
+ Object.assign(S,{line2:[],line2Ball:0,drawn:[],line:[],lineBall:0,bingo:[],bingoBall:0,phase:'play',startedAt:Date.now(),endedAt:0,warned:[],falsos:[],evt:null,lastQ:0,lastT:0,gold:S.oro==='no'?0:rnd(90)+1,goldIds:[],goldOut:false,money:null});
  S.gameNo=(S.gameNo||0)+1;reparteTurnos();
  /* con sitio de sobra, mejor ver los cartones que la lista */
  if(!vecView.sel){vecView.v=ancha()&&S.players.length<=9?'cards':'list';segs('#vec-view',vecView.v)}
@@ -2229,6 +2245,29 @@ function ponModo(p,man){
   if(!man&&!busy&&!premio&&VIEW==='game'&&S.drawn.length&&porCantar(new Set(S.drawn)).length){const g=turno;premio=true;setTimeout(()=>{if(g!==turno)return;premio=false;cantaSola(()=>g===turno&&S.phase==='play')},500)}
  }
  save();broadcast();return true;
+}
+/* tres cartones para elegir. Sirve para el invitado en su móvil y para quien juega en esta pantalla */
+function eligeHTML(e,color,t){
+ const c=COLORS[color];
+ return`<div class="elige"><div class="elh"><h3>${t}</h3><button class="btn gl" data-otros>Otros tres</button></div><div class="modos"><span>Con cuántos juegas</span><div class="mini-seg" role="group" aria-label="Con cuántos cartones juegas">${[1,2,3].map(n=>`<button data-ne="${n}" aria-pressed="${e.n===n}">${n}</button>`).join('')}</div></div>
+ <div class="elc">${e.c.map((g,i)=>{const s=e.sel.includes(i);return`<button class="carton mini ec${s?' si':''}" data-ec="${i}" aria-pressed="${s}" aria-label="Cartón ${i+1}: ${cardNums(g).join(', ')}" style="--pc:${s?c:'#6d6680'};--ci:${s?inkOn(c):'#fff'}"><span class="ch"><b>Cartón ${i+1}</b><span>${s?'Lo juegas':'Toca para jugarlo'}</span></span><span class="cg">${g.map(r=>r.map(n=>n?`<span class="cc">${n}</span>`:'<i></i>').join('')).join('')}</span></button>`}).join('')}</div></div>`;
+}
+/* devuelve true si el toque era del selector */
+function tocaElige(ev,e){
+ const q=s=>ev.target.closest(s);let b;
+ if(q('[data-otros]'))otrasEl(e);else if(b=q('[data-ne]'))numEl(e,+b.dataset.ne);else if(b=q('[data-ec]')){if(e.n===3){toast('Juegas con los tres. Elige 1 o 2 arriba si quieres menos.');return false}tocaEl(e,+b.dataset.ec)}else return false;
+ SFX.tick();return true;
+}
+function eligeCartones(p){
+ p.el=p.el||nuevaEl(nCart(p));
+ const pinta=()=>{
+  const y=$('#sheet .sheet')?.scrollTop||0,ya=sheetTipo==='elige'&&!$('#sheet').hidden;
+  abreHoja('elige',`<div class="sheet" role="dialog" aria-modal="true" aria-label="Cartones de ${esc(p.name)}"${ya?' style="animation:none"':''}><div class="grab"></div><div class="shead"><h2>${esc(p.name)}</h2><button class="ico" data-a="close" aria-label="Cerrar">${IC.x}</button></div>${eligeHTML(p.el,p.color,'Elige tus cartones')}${S.bote?`<p class="note">${cartTxt(p.el.n)}: ${eur(S.bote*p.el.n)} de bote.</p>`:''}<button class="btn grad" data-a="close" style="width:100%;margin-top:14px">Listo</button></div>`);
+  $('#sheet .sheet').scrollTop=y;
+ };
+ const guarda=()=>{p.nc=p.el.n;p.prox={gn:(S.gameNo||0)+1,cards:cartasEl(p.el)};save();renderRoster();broadcast()};
+ pinta();guarda();
+ $('#sheet').onclick=e=>{if(e.target===$('#sheet')||e.target.closest('[data-a=close]')){cerrarHoja();return}if(tocaElige(e,p.el)){guarda();pinta()}};
 }
 /* ¿lo ha completado justo con la bola L? */
 function recien(p,k,L){
@@ -2426,7 +2465,7 @@ function renderSheet(){
  ${!suyo&&S.phase==='play'?modoHTML(p.man,'data-modo','Marcar los números'):''}
  ${CFG.auto&&S.phase==='play'?'<p class="shint">El automático espera mientras miras el cartón.</p>':''}
  <div class="snav"><button class="ico" data-a="prev" aria-label="Jugador anterior">${IC.prev}</button><p>${i+1} de ${S.players.length}</p><button class="ico" data-a="next" aria-label="Siguiente jugador">${IC.next}</button></div>
- <div class="lbtn">${S.bote?`<button class="paid${p.paid?' on':''}" data-a="paid">${p.paid?'Ha pagado':'Pendiente de pagar'} · ${eur(S.bote*(p.cards?p.cards.length:S.cpp||1))}</button>`:''}<button class="btn gl" data-a="pdf1" style="flex:1 1 100%">Imprimir su cartón</button></div></div>`);
+ <div class="lbtn">${S.bote?`<button class="paid${p.paid?' on':''}" data-a="paid">${p.paid?'Ha pagado':'Pendiente de pagar'} · ${eur(S.bote*nCart(p))}</button>`:''}<button class="btn gl" data-a="pdf1" style="flex:1 1 100%">Imprimir su cartón</button></div></div>`);
  $('#sheet .sheet').scrollTop=y;
  pintaCartones($('#sh-c'),p,{interactive:true,solo:true,showWin:true,won:S.bingo.includes(p.id)});
 }
@@ -2786,10 +2825,10 @@ async function takeOver(){
  const st=G.st,gen=(st.gen|0)+1;toast('Tomando el bombo…');
  let room;try{room=await netHost(G.code,gen)}catch(e){toast(e&&e.code==='unavailable-id'?'Otro jugador ya ha tomado el bombo. Te reconectas solo.':'No se pudo tomar el bombo. Revisa la conexión.',4500);return}
  const used=new Set(st.d||[]);
- S=Object.assign(fresh(),{mode:'online',bote:st.bote||0,cpp:st.cpp||1,prizes:st.pz||'lb',rimas:st.rm||'familiar',strict:st.sk||'si',sec:st.sec?'sec':'vis',jack:st.jk||'no',place:st.pl?'lejos':'juntos',code:G.code,gen,sig:presOf(st.pn||presId).id,gameNo:st.gn,phase:st.ph,drawn:[...(st.d||[])],line:[...(st.l||[])],lineBall:st.lb||0,line2:[...(st.l2||[])],line2Ball:st.l2b||0,split:'b',bingo:[...(st.b||[])],bingoBall:st.bb||0,startedAt:Date.now(),goldOut:!!st.go,goldIds:st.gi||[],gold:0});
+ S=Object.assign(fresh(),{mode:'online',bote:st.bote||0,oro:st.oro===0?'no':'si',prizes:st.pz||'lb',rimas:st.rm||'familiar',strict:st.sk||'si',sec:st.sec?'sec':'vis',jack:st.jk||'no',place:st.pl?'lejos':'juntos',code:G.code,gen,sig:presOf(st.pn||presId).id,gameNo:st.gn,phase:st.ph,drawn:[...(st.d||[])],line:[...(st.l||[])],lineBall:st.lb||0,line2:[...(st.l2||[])],line2Ball:st.l2b||0,split:'b',bingo:[...(st.b||[])],bingoBall:st.bb||0,startedAt:Date.now(),goldOut:!!st.go,goldIds:st.gi||[],gold:0});
  sinDinero();S.pool=shuffle(Array.from({length:90},(_,i)=>i+1).filter(n=>!used.has(n)));
- S.gold=S.goldOut?(st.gd|0):(S.pool.length?pick(S.pool):0);
- S.players=G.ps.filter(x=>x.cards).map(x=>({id:x.id,name:x.name,color:x.color,cards:x.cards,series:x.series,man:x.gid===G.gid?!!G.man:(st.mn||[]).includes(x.id),desde:0,marks:x.gid===G.gid?[...(G.marks[st.gn]||[])]:[],falsos:(st.f&&st.f[x.id])|0,gid:x.gid===G.gid?null:(x.gid||null),on:false}));
+ S.gold=S.goldOut?(st.gd|0):(S.oro!=='no'&&S.pool.length?pick(S.pool):0);
+ S.players=G.ps.filter(x=>x.cards).map(x=>({id:x.id,name:x.name,color:x.color,cards:x.cards,nc:x.cards.length,series:x.series,man:x.gid===G.gid?!!G.man:(st.mn||[]).includes(x.id),desde:0,marks:x.gid===G.gid?[...(G.marks[st.gn]||[])]:[],falsos:(st.f&&st.f[x.id])|0,gid:x.gid===G.gid?null:(x.gid||null),on:false}));
  const ds=new Set(S.drawn);S.warned=S.players.filter(p=>progress(p,ds).bingoLeft===1).map(p=>p.id);
  CFG.presenter=presOf(presId).id;presId=null;turno++;busy=premio=want=false;
  try{G.room.leave()}catch(e){}G=null;try{sessionStorage.removeItem('bingazo.gs')}catch(e){}
@@ -2811,6 +2850,8 @@ function hostPeers(ch){
    else if(!S.pending.some(x=>x.g===g)){S.pending.push({g,name:clean(pr.name)});changed=true;toast(`${clean(pr.name)} jugará en la siguiente partida`)}
   }
   if(p&&(pr.m===0||pr.m===1)&&ponModo(p,pr.m===1))changed=true;
+  /* los cartones que ha elegido en su móvil para la próxima partida */
+  if(p&&typeof pr.k==='string'&&pr.kg===(S.gameNo|0)+1&&p.kk!==pr.k){p.kk=pr.k;const cs=decCards(pr.k);if(cs&&cs.every(valeCarton)){p.prox={gn:pr.kg,cards:cs};if(p.nc!==cs.length){p.nc=cs.length;changed=true}}}
   const mg=pr.msg;
   if(!TIENDA&&p&&mg&&typeof mg==='object'&&typeof mg.at==='number'&&seenMsg[g]!==mg.at){seenMsg[g]=mg.at;if(Date.now()-peer.updatedAt<10000){const t=cleanMsg(mg.t);if(t){showMsg(p.name,t);RN.emit('rx',{k:'msg',t,n:p.name,at:mg.at,g}).catch(()=>{})}}}
   const x=pr.rx;
@@ -2831,11 +2872,11 @@ function broadcast(full){if(!RN||S.mode!=='online')return;if(full)rosterDirty=tr
 function sendNow(){
  if(!RN)return;
  const f={};S.players.forEach(p=>{if(p.falsos)f[p.id]=p.falsos});
- RN.emit('st',{v:2,code:S.code,gn:S.gameNo,ph:S.phase,mk:'auto',mn:S.players.filter(p=>p.man).map(p=>p.id),d:S.drawn,l:S.line,lb:S.lineBall,l2:S.line2||[],l2b:S.line2Ball||0,b:S.bingo,bb:S.bingoBall,f,ev:S.evt,np:S.players.length,pr:P().id,pn:S.sig||'',nm:TIENDA?1:0,rim:CFG.rim||'alt',pa:CFG.pace||'n',bote:S.bote||0,pz:S.prizes,rm:S.rimas,cpp:S.cpp,sk:S.strict,sec:S.sec==='sec',jk:S.jack,pl:S.place==='lejos'?1:0,gen:S.gen|0,go:!!S.goldOut,gi:S.goldIds||[],gd:S.goldOut?S.gold:0,...(S.phase==='over'?{rk:ranking().slice(0,5).map(o=>[o.n,o.pts]),ac:accounts().slice(0,12)}:{})}).catch(e=>{if(e&&e.code==='not_permitted'){hostClose();renderLobby('Solo quien puede editar este artefacto puede abrir una sala online.')}});
+ RN.emit('st',{v:2,code:S.code,gn:S.gameNo,ph:S.phase,mk:'auto',mn:S.players.filter(p=>p.man).map(p=>p.id),d:S.drawn,l:S.line,lb:S.lineBall,l2:S.line2||[],l2b:S.line2Ball||0,b:S.bingo,bb:S.bingoBall,f,ev:S.evt,np:S.players.length,pr:P().id,pn:S.sig||'',nm:TIENDA?1:0,rim:CFG.rim||'alt',pa:CFG.pace||'n',bote:S.bote||0,pz:S.prizes,rm:S.rimas,ec:1,oro:S.oro==='no'?0:1,sk:S.strict,sec:S.sec==='sec',jk:S.jack,pl:S.place==='lejos'?1:0,gen:S.gen|0,go:!!S.goldOut,gi:S.goldIds||[],gd:S.goldOut?S.gold:0,...(S.phase==='over'?{rk:ranking().slice(0,5).map(o=>[o.n,o.pts]),ac:accounts().slice(0,12)}:{})}).catch(e=>{if(e&&e.code==='not_permitted'){hostClose();renderLobby('Solo quien puede editar este artefacto puede abrir una sala online.')}});
  if(rosterDirty){
   rosterDirty=false;
   const ps=S.players.map(p=>({i:p.id,n:p.name,c:p.color,s:(p.series||[]).join(','),k:(p.cards||[]).map(encCard).join(''),g:p.gid||''}));
-  const per=Math.max(1,Math.floor(24/(S.cpp||1))),parts=Math.max(1,Math.ceil(ps.length/per));
+  const per=Math.max(1,Math.floor(24/Math.max(1,...S.players.map(nCart)))),parts=Math.max(1,Math.ceil(ps.length/per));
   for(let i=0;i<parts;i++)RN.emit('roster',{gn:S.gameNo,ph:S.phase,total:ps.length,part:i,parts,ps:ps.slice(i*per,i*per+per)}).catch(()=>{});
  }
 }
@@ -2875,13 +2916,19 @@ function pideModo(man){
  if(man&&st&&st.ph==='play'&&me){const m=G.marks[st.gn]=new Set((st.d||[]).filter(n=>hasNum(me,n)));guardaMarcas(st.gn,m)}
  G.room.presence({m:man?1:0}).catch(()=>{});guestUpdate();
 }
+/* tres cartones nuevos por partida; si no toca nada, juega con los que salen marcados */
+function preparaEl(st){
+ const gn=(st.gn|0)+1;if(G.el&&G.elGn===gn)return;let n=1;try{n=Math.min(3,Math.max(1,localStorage.getItem('bingazo.cartones')|0||1))}catch(e){}
+ G.elGn=gn;G.el=nuevaEl(n);mandaEl();
+}
+function mandaEl(){try{localStorage.setItem('bingazo.cartones',G.el.n)}catch(e){}G.room.presence({k:cartasEl(G.el).map(encCard).join(''),kg:G.elGn}).catch(()=>{})}
 function guardaMarcas(gn,m){try{sessionStorage.setItem('bingazo.gm',JSON.stringify({[gn]:[...m]}))}catch(x){}}
 const gMe=()=>G&&G.ps.find(p=>p.gid===G.gid);
 function gCap(small,text){if(!G)return;G.cap=[small,text];const c=$('#gu-cap');if(c){c.innerHTML=`<small>${esc(gr(small))}</small><b>${esc(text)}</b>`;ajusta(c);pulse(c)}}
 function guestUpdate(){
  if(!G||VIEW!=='guest')return;
  const st=G.st,me=gMe(),body=$('#gu-body');
- if(!$('#gu-top'))body.innerHTML=['take','top','rail','main','act','modo','list','board'].map(i=>`<div id="gu-${i}"></div>`).join('');
+ if(!$('#gu-top'))body.innerHTML=['take','top','board','main','elige','act','modo','list'].map(i=>`<div id="gu-${i}"></div>`).join('');
  const slot=(i,h)=>setHTML($('#gu-'+i),h),caja=(t,d,x='')=>`<div class="sec glass"><h2>${t}</h2><p class="sub2">${d}</p>${x}</div>`;
  if(!st){
   const e=G.room.estado?G.room.estado():'',lento=Date.now()-(G.t0||0)>9000,otra='<div class="lbtn"><button class="btn pri" data-otra>Cambiar el código</button><button class="btn gl" data-recarga>Reintentar</button></div>';
@@ -2901,7 +2948,7 @@ function guestUpdate(){
  const cb=$('#gu-ball'),cap=()=>gCap(`Bola ${drawn.length} · el ${last}${mia&&auto?' · ¡lo tienes!':''}`,textoCap(last,st.rm));
  if(cb._n!==last){cb._n=last;cb.style.setProperty('--c',last?ballColor(last):'#7a6f9c');cb.innerHTML=`<span>${last||'90'}</span>`;cb.className='ball'+(last&&last===st.gd?' gold':'')+(isNew?' in':'')}
  if(isNew)cap();else if(!G.cap||otra){G.cap=null;if(last)cap();else gCap(P().name,st.ph==='setup'?'Aún no hemos empezado. Ve a por algo de beber.':'Cuando queráis, sacamos la primera.')}else if(!$('#gu-cap').firstChild)gCap(...G.cap);
- slot('rail',drawn.length?`<div class="rail">${drawn.slice(-10).reverse().map(ballHTML).join('')}</div>`:'');
+ slot('board',st.ph==='setup'||!drawn.length?'':`<details class="gboard glass"${G.boardOpen?' open':''}><summary aria-label="Tablero con las bolas que han salido"><span class="rail">${drawn.slice(-8).reverse().map(ballHTML).join('')}</span></summary><p>Han salido ${drawn.length} de 90</p><div class="board">${cel90(ds,last)}</div></details>`);
  if(isNew){SFX.pop();sayBola(last,st.rm);if(mia&&auto){setTimeout(()=>SFX.mine(),350);vibra('mia')}}
  if(st.ev&&st.ev.id!==G.lastEvt){const ok=G.lastEvt!==null||Date.now()-(st.ev.at||0)<8000;G.lastEvt=st.ev.id;if(ok)guestEvt(st.ev,me)}
  /* aviso de conexión y relevo del bombo */
@@ -2912,7 +2959,7 @@ function guestUpdate(){
  if(!me){
   const free=G.ps.filter(p=>!p.gid);
   slot('main',caja(st.ph==='setup'?'¿Quién eres?':'Estás mirando la partida',st.ph==='setup'?'En un momento apareces en la lista con tu nombre. Si ya te habían apuntado, elígete:':'La partida ya ha empezado. Si te habían apuntado, elígete; si no, entras en la siguiente.',`<div class="pickl">${free.map(p=>`<button class="vec" data-pick="${esc(p.id)}">${avatar(p)}<span class="nm"><b>${esc(p.name)}</b><small>Toca si eres tú</small></span></button>`).join('')}</div>`));
- }else if(!conCarton)slot('main',caja(`Estás dentro, ${esc(me.name)}`,'En cuanto empiece la partida aparecerá aquí tu cartón.',G.ps.length>1?`<div class="roster">${G.ps.map(p=>`<span class="pl">${avatar(p)}<span class="nm">${esc(p.name)}</span></span>`).join('')}</div>`:''));
+ }else if(!conCarton)slot('main',caja(`Estás dentro, ${esc(me.name)}`,st.ec?'Mientras empieza la partida, elige con qué juegas.':'En cuanto empiece la partida aparecerá aquí tu cartón.',G.ps.length>1?`<div class="roster">${G.ps.map(p=>`<span class="pl">${avatar(p)}<span class="nm">${esc(p.name)}</span></span>`).join('')}</div>`:''));
  else{
   const pr=progress(me,ds),queda=k=>k===1?'te falta una':'te faltan '+k;
   slot('main','<div class="cards"><p class="gyo" id="gu-yo"></p><div id="gu-card"></div></div>');
@@ -2921,14 +2968,15 @@ function guestUpdate(){
   pintaCartones($('#gu-card'),me,{ds,marks:auto||st.ph==='over'?ds:G.marks[st.gn]||(G.marks[st.gn]=new Set()),interactive:true,showWin:true,won:ganador,hit:mia&&auto?last:0});
  }
  const len=drawn.length,noL=(st.l||[]).includes(me?.id)||((st.l||[]).length&&st.lb!==len),noD=!(st.l||[]).length||(st.l2||[]).includes(me?.id)||((st.l2||[]).length&&st.l2b!==len);
- slot('act',!me?'':!conCarton?`<div class="rx" style="margin-top:0">${rxHTML(!st.nm)}</div>`:(juega&&!auto?`<div class="claims${st.pz==='l2b'?' three':''}">${st.pz!=='b'?`<button class="btn l" data-claim="l"${noL?' disabled':''}>¡Línea!</button>`:''}${st.pz==='l2b'?`<button class="btn l2" data-claim="d"${noD?' disabled':''}>¡Dos líneas!</button>`:''}<button class="btn grad" data-claim="b"${st.pz==='b'?' style="grid-column:1/-1"':''}>¡Bingo!</button></div>`:'')+(st.ph==='over'?'<p class="shint" style="margin:0">Quien lleva el bombo decide si hay revancha. Tu próximo cartón saldrá aquí solo.</p>':`<div class="rx" style="margin-top:${juega&&!auto?12:0}px">${rxHTML(!st.nm)}</div>`));
+ slot('act',!me?'':!conCarton?`<div class="rx" style="margin-top:0">${rxHTML(!st.nm)}</div>`:(juega&&!auto?`<div class="claims${st.pz==='l2b'?' three':''}">${st.pz!=='b'?`<button class="btn l" data-claim="l"${noL?' disabled':''}>¡Línea!</button>`:''}${st.pz==='l2b'?`<button class="btn l2" data-claim="d"${noD?' disabled':''}>¡Dos líneas!</button>`:''}<button class="btn grad" data-claim="b"${st.pz==='b'?' style="grid-column:1/-1"':''}>¡Bingo!</button></div>`:'')+(st.ph==='over'?'<p class="shint" style="margin:0">Quien lleva el bombo decide si hay revancha.</p>':`<div class="rx" style="margin-top:${juega&&!auto?12:0}px">${rxHTML(!st.nm)}</div>`));
+ const toca=me&&st.ec&&(st.ph==='setup'||st.ph==='over');if(toca)preparaEl(st);
+ slot('elige',toca?`<div class="sec glass">${eligeHTML(G.el,me.color,st.ph==='over'?'Tus cartones para la próxima':'Elige tus cartones')}${st.bote&&!TIENDA?`<p class="note">${cartTxt(G.el.n)}: ${eur(st.bote*G.el.n)} de bote.</p>`:''}</div>`:'');
  slot('modo',me&&elige?modoHTML(G.man,'data-modo')+(conCarton?'':`<p class="shint" style="margin-top:8px">${G.man?'Tú tachas los números y cantas línea y bingo. Si cantas sin tenerlo, multa.':'La app tacha los números y canta por ti.'} Puedes cambiarlo durante la partida.</p>`):'');
  /* los demás */
  const isW=id=>(st.b||[]).includes(id),yo=p=>p.id===me?.id,tapa=p=>st.sec&&!yo(p)&&st.ph!=='over';
  const otros=G.ps.filter(p=>p.cards).map(p=>({p,pr:progress(p,ds)})).sort((a,b)=>st.sec?isW(b.p.id)-isW(a.p.id):(isW(a.p.id)?-1:a.pr.bingoLeft)-(isW(b.p.id)?-1:b.pr.bingoLeft));
  const rk=st.ph==='over'&&Array.isArray(st.rk)?st.rk:[],ac=!TIENDA&&st.ph==='over'&&Array.isArray(st.ac)?st.ac:[];
  slot('list',(rk.length?`<div class="sec glass" style="margin-bottom:12px"><h3>Clasificación de la noche</h3><ul class="hist rank">${rk.map((o,i)=>`<li><em>${i+1}</em><b>${esc(o[0])}</b><span>${pts(o[1]|0)}</span></li>`).join('')}</ul></div>`:'')+(ac.length?`<div class="sec glass" style="margin-bottom:12px"><h3>Cuentas de la noche</h3><ul class="hist">${ac.map(o=>`<li><b>${esc(o[0])}</b><span class="${o[1]>=0?'pos':'neg'}">${o[1]>0?'+':''}${eur(+o[1]||0)}</span></li>`).join('')}</ul></div>`:'')+(otros.length?`<div class="sec glass"><h3>Jugadores</h3><div class="vlist">${otros.map(({p,pr})=>`<div class="vec${isW(p.id)?' champ':juega&&!tapa(p)&&pr.bingoLeft===1?' close':''}">${avRing(p,tapa(p)?0:pr.hits)}<span class="nm"><b>${esc(p.name)}${yo(p)?' (tú)':''}</b><small>${isW(p.id)?'Ha ganado la partida':tapa(p)?'En juego':st.ph==='over'?quedo(pr.bingoLeft):pr.bingoLeft===1?'Le falta una':'Le faltan '+pr.bingoLeft}</small></span><span class="tags">${(st.l2||[]).includes(p.id)?'<span class="tag d">Dos líneas</span>':(st.l||[]).includes(p.id)?'<span class="tag l">Línea</span>':''}${st.f&&st.f[p.id]?`<span class="tag f">${plural(st.f[p.id]|0,'falso')}</span>`:''}</span></div>`).join('')}</div></div>`:''));
- slot('board',st.ph==='setup'?'':`<details class="gboard sec glass"${G.boardOpen?' open':''}><summary><span>Tablero · ${drawn.length} de 90</span></summary><div class="board">${cel90(ds,last)}</div></details>`);
  const dt=$('#gu-board details');if(dt)dt.ontoggle=()=>{if(G)G.boardOpen=dt.open};
 }
 setInterval(()=>{
@@ -2955,6 +3003,7 @@ $('#gu-body').onclick=e=>{
  if(q('[data-otra]')){const c=G.code;try{G.room.leave();sessionStorage.removeItem('bingazo.gs')}catch(x){}G=null;openJoin(c);return}
  if(q('[data-take]')){confirmBox('¿Tomar el bombo?','Sacarás tú las bolas para todos desde este móvil. Tu cartón sigue contando.','Tomar',takeOver,true);return}
  if(q('[data-rep]')){const n=(G.st&&G.st.d||[]).slice(-1)[0];if(n){const c=ballClip(n,G.st.rm);say(c,{now:true,force:true,n,t:rima(n,G.st.rm)})}return}
+ if(G.el&&q('.elige')){if(tocaElige(e,G.el)){mandaEl();guestUpdate()}return}
  if(b=q('[data-modo]')){pideModo(b.dataset.modo==='man');return}
  if(b=q('[data-pick]')){G.room.presence({pick:b.dataset.pick}).catch(()=>{});toast('Avisando al anfitrión…');return}
  if(b=q('[data-claim]')){if(now-G.claimAt<2500)return;G.claimAt=now;const t=b.dataset.claim;G.room.presence({claim:{t,at:now,gn:G.st.gn,n:(G.st.d||[]).length}}).catch(()=>{});olvida('claim');toast({l:'¡Línea',d:'¡Dos líneas',b:'¡Bingo'}[t]+'! Comprobando…');return}
@@ -3025,7 +3074,8 @@ $('#h-help').onclick=()=>abreHoja('ayuda',`<div class="sheet help" role="dialog"
 <dt>Automático o a mano</dt><dd>Lo elige cada jugador, y puede cambiarlo durante la partida. En automático la app tacha y canta por ti. A mano marcas y cantas tú: si cantas sin tenerlo, multa.</dd>
 <dt>Sacar bolas solo</dt><dd>«Auto» saca la siguiente cuando el presentador termina de hablar. El ritmo se cambia ahí mismo.</dd>
 <dt>Relevo</dt><dd>En cada revancha canta otro presentador, para que no se repitan los chistes. Se apaga en «Voz y ritmo».</dd>
-<dt>Bola de oro</dt><dd>Cada partida esconde un número. Quien lo tenga cuando salga se lleva un punto extra.</dd>
+<dt>Cartones</dt><dd>Cada jugador elige con uno, dos o tres, y cuáles prefiere de los que le salen.</dd>
+<dt>Bola de oro</dt><dd>Cada partida esconde un número. Quien lo tenga cuando salga se lleva un punto extra. Se quita al crear la partida.</dd>
 <dt>Puntos</dt><dd>Bingo 3, dos líneas 2, línea 1, bola de oro 1 y cante falso −1.</dd>
 ${TIENDA?'':'<dt>Bote y cuentas</dt><dd>La app apunta quién ha pagado y cuánto gana o pierde cada uno. No mueve dinero.</dd>'}
 <dt>Cartones en papel</dt><dd>En las opciones de la partida hay un PDF para quien juegue sin móvil.</dd>

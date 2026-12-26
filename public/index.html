@@ -1599,15 +1599,74 @@ let tt;function toast(t,ms){t=gr(t);const e=$('#toast');e.textContent=t;e.classL
 
 /* ================= sonido ================= */
 const efectos=()=>CFG.sound&&!CFG.mute;
-let AC=null;
-function ac(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-function tone(f,t,d,type='sine',v=.16,f2){const a=ac();if(!a||!efectos())return;const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
-function noise(t,d,v=.1,hp=900){const a=ac();if(!a||!efectos())return;const len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t)}
+let AC=null,acMal=0,acT=0,acC=-1;
+/* El iPhone puede dejar el motor de efectos «interrumpido» (una llamada, otra app, la pantalla apagada) o parado aunque diga que funciona.
+   Se intenta reanudar siempre; si no responde, se hace uno nuevo en el siguiente toque de pantalla */
+function nuevoAC(){
+ const v=AC;AC=null;acMal=0;acC=-1;if(v){v.onstatechange=null;try{v.close().catch(()=>{})}catch(e){}if(MUS){clearInterval(MUS.timer);MUS=null}}
+ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}
+ return AC;
+}
+const acVivo=()=>!!AC&&AC.state==='running'&&acMal<2;
+function ac(){
+ try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+ if(!AC||AC.state==='closed')nuevoAC();if(!AC)return null;
+ if(AC.state!=='running')AC.resume().catch(()=>{});
+ else{const t=Date.now();if(t-acT>400){acMal=acC===AC.currentTime?acMal+1:0;acT=t;acC=AC.currentTime}} /* ¿avanza su reloj? */
+ return AC;
+}
+/* con el motor parado no se apunta ningún sonido: si no, al volver sonarían todos de golpe */
+function conAC(f){const a=ac();if(!a||!efectos())return;if(a.state==='running'){f(a);return}const t=Date.now();a.resume().then(()=>{if(a===AC&&Date.now()-t<250)f(a)}).catch(()=>{})}
+const suelta=(o,...n)=>{o.onended=()=>{try{o.disconnect();n.forEach(x=>x.disconnect())}catch(e){}}};
+addEventListener('pointerdown',()=>{if(AC&&(acMal>=2||(AC.state!=='running'&&sfxFallos>=2))){sfxFallos=0;nuevoAC();ac()}},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)ac()});
+function tone(f,t,d,type='sine',v=.16,f2){conAC(a=>{const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(a.destination);suelta(o,g);o.start(t0);o.stop(t0+d+.05)})}
+function noise(t,d,v=.1,hp=900){conAC(a=>{const len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);suelta(s,f,g);s.start(a.currentTime+t)})}
+
+/* ---- el bombo y la bola ----
+   Suenan en cada tirada de la noche, así que van ya mezclados en un solo sonido (tres versiones de cada uno) en vez de fabricar cincuenta por bola */
+const RS=32000,mezclas={};
+function mezcla(k,s){
+ const id=k+s,m=mezclas[id]||(mezclas[id]={i:0,v:[]});
+ if(m.v.length<(k==='bombo'?3:1)){
+  const x=new Float32Array(Math.ceil((s+.12)*RS)),nota=(f,t,d,tri,v,f2)=>{let ph=0;const n0=Math.floor(t*RS),n=Math.floor(d*RS);for(let i=0;i<n&&n0+i<x.length;i++){const q=i/n,fr=f2?f*Math.pow(f2/f,q):f;ph+=fr/RS;const w=tri?4*Math.abs(ph%1-.5)-1:Math.sin(ph*6.28318),e=i<.012*RS?i/(.012*RS):Math.pow(.001/v,(i-.012*RS)/(n-.012*RS));x[n0+i]+=w*v*e}};
+  if(k==='bombo'){
+   for(let t=0;t<s;t+=.045+Math.random()*.03){
+    const n0=Math.floor(t*RS),n=Math.floor(.035*RS),v=.05+Math.random()*.05,c=1/(1+6.28318*(1500+Math.random()*1800)/RS);let y=0,p=0;
+    for(let i=0;i<n&&n0+i<x.length;i++){const z=(Math.random()*2-1)*(1-i/n);y=c*(y+z-p);p=z;x[n0+i]+=y*v*1.25}
+    if(Math.random()<.4)nota(420+Math.random()*380,t,.04,true,.035);
+   }
+   nota(170,0,s,false,.05,120);
+  }else{nota(660,0,.18,false,.2,1320);nota(1760,.06,.35,false,.08)}
+  m.v.push({x});
+ }
+ m.i=(m.i+1)%m.v.length;return m.v[m.i];
+}
+function wavURL(o){
+ if(o.u)return o.u;const n=o.x.length,b=new DataView(new ArrayBuffer(44+n*2)),w=(p,s)=>[...s].forEach((c,i)=>b.setUint8(p+i,c.charCodeAt(0)));
+ w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,RS,true);b.setUint32(28,RS*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,o.x[i]))*32767,true);
+ return o.u=URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}));
+}
+/* segunda vía: si el motor de efectos no está, el bombo suena por un reproductor normal, como la voz */
+const sfxEl=new Audio();sfxEl.preload='auto';sfxEl.setAttribute('playsinline','');
+let sfxOK=false,sfxFallos=0,sonando=null;
+function sfxLista(){if(sfxOK)return;sfxOK=true;try{sfxEl.src=SILENT;const p=sfxEl.play();if(p)p.catch(e=>{if(e&&e.name!=='AbortError')sfxOK=false})}catch(e){sfxOK=false}}
+function suena(k,s){
+ if(!efectos())return;const o=mezcla(k,s),a=ac();
+ if(k==='bombo'&&sonando){try{sonando.stop()}catch(e){}sonando=null}
+ if(acVivo()){
+  sfxFallos=0;
+  if(o.sr!==a){o.b=a.createBuffer(1,o.x.length,RS);o.b.getChannelData(0).set(o.x);o.sr=a}
+  const n=a.createBufferSource();n.buffer=o.b;n.connect(a.destination);n.onended=()=>{try{n.disconnect()}catch(e){}if(sonando===n)sonando=null};n.start();if(k==='bombo')sonando=n;return;
+ }
+ sfxFallos++;try{sfxEl.src=wavURL(o);const p=sfxEl.play();if(p)p.catch(()=>{})}catch(e){}
+}
 const SFX={
  tick(){tone(1200,0,.04,'sine',.05)},
  /* bolas de madera chocando dentro del bombo */
- roll(s=.55){for(let t=0;t<s;t+=.045+Math.random()*.03){noise(t,.035,.05+Math.random()*.05,1500+Math.random()*1800);if(Math.random()<.4)tone(420+Math.random()*380,t,.04,'triangle',.035)}tone(170,0,s,'sine',.05,120)},
- pop(){tone(660,0,.18,'sine',.2,1320);tone(1760,.06,.35,'sine',.08)},
+ roll(s=.55){suena('bombo',s)},
+ pop(){suena('bola',.41)},
  line(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.09,.35,'sine',.12));tone(1568,.36,.7,'triangle',.08)},
  bingo(){const m=[523,659,784,1047,1319,1568,2093];m.forEach((f,i)=>{tone(f,i*.1,.5,'sine',.12);tone(f*1.5,i*.1+.02,.4,'triangle',.04)});tone(1047,.8,1.4,'sine',.1);for(let i=0;i<5;i++)noise(.8+i*.2,.5,.035,400)},
  falso(){tone(392,0,.32,'sawtooth',.07,370);tone(370,.34,.32,'sawtooth',.07,349);tone(349,.68,.32,'sawtooth',.07,330);tone(330,1.02,.85,'sawtooth',.08,240)},
@@ -1630,7 +1689,7 @@ function musicOn(){
  const g=a.createGain();g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.05,a.currentTime+2);
  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(g).connect(a.destination);
  const CH=[[220,277.18,329.63,415.3],[196,246.94,293.66,369.99],[174.61,220,261.63,329.63],[164.81,207.65,246.94,311.13]];let i=0;
- const play=()=>{const t=a.currentTime+.05,ch=CH[i++%4];ch.forEach((f,k)=>{const o=a.createOscillator(),og=a.createGain();o.type='triangle';o.frequency.value=f;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.22,t+.9);og.gain.linearRampToValueAtTime(0,t+3.95);o.connect(og).connect(lp);o.start(t);o.stop(t+4)});[0,1.5,2.5].forEach(dt=>{const b=a.createOscillator(),bg=a.createGain();b.type='sine';b.frequency.value=ch[0]/2;bg.gain.setValueAtTime(.4,t+dt);bg.gain.exponentialRampToValueAtTime(.01,t+dt+.9);b.connect(bg).connect(lp);b.start(t+dt);b.stop(t+dt+1)})};
+ const play=()=>{if(a.state!=='running'){a.resume().catch(()=>{});return}const t=a.currentTime+.05,ch=CH[i++%4];ch.forEach((f,k)=>{const o=a.createOscillator(),og=a.createGain();o.type='triangle';o.frequency.value=f;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.22,t+.9);og.gain.linearRampToValueAtTime(0,t+3.95);o.connect(og).connect(lp);suelta(o,og);o.start(t);o.stop(t+4)});[0,1.5,2.5].forEach(dt=>{const b=a.createOscillator(),bg=a.createGain();b.type='sine';b.frequency.value=ch[0]/2;bg.gain.setValueAtTime(.4,t+dt);bg.gain.exponentialRampToValueAtTime(.01,t+dt+.9);b.connect(bg).connect(lp);suelta(b,bg);b.start(t+dt);b.stop(t+dt+1)})};
  play();MUS={g,timer:setInterval(play,4000)};
 }
 function musicOff(){if(!MUS||!AC)return;const m=MUS;MUS=null;m.g.gain.linearRampToValueAtTime(0,AC.currentTime+.8);setTimeout(()=>{clearInterval(m.timer);try{m.g.disconnect()}catch(e){}},900)}
@@ -1704,7 +1763,7 @@ const PRES=[
   q:["¿Tenéis frío? Poneos una rebequita.","¿Quién quiere más croquetas? Que han sobrado.","En mis tiempos jugábamos con garbanzos.","Ay, ¿este número ya lo he dicho? No, era ayer.","Qué delgados estáis todos, por Dios.","No arméis tanto jaleo, que está el vecino durmiendo.","Yo, a vuestra edad, ya tenía cuatro hijos y ganaba al bingo.","¿Y tú para cuándo la boda, cariño?","Coged una mandarina, que tienen muchas vitaminas.","Ay, qué bien lo estamos pasando. Esto, todos los domingos.","¿Alguien quiere una infusión? ¿No? Pues ya las he hecho.","No os sentéis tan cerca de la pantalla, que os quedáis bizcos.","¿Quién tose? A ese, un caramelo de los míos, de los del bolso.","Qué bien estamos aquí. Y no como la Juani, que está sola con la tele.","Al abuelo no le digáis quién gana, que se pone imposible.","Ay, me he perdido. ¿Por dónde íbamos? Da igual, seguimos.","Si alguien se queda a dormir, hay mantas. Y si no, también.","El que pierda, que no se enfade, que se pone muy feo.","¿Habéis llamado a vuestra madre? Pues luego la llamáis.","Huele a quemado. ¡Las croquetas! … Ah, no. Falsa alarma. Comed."]}}
 ];
 /* audio/<voz>-2.mp3 lleva todas sus frases seguidas: [bytes, longitud de cada una, segundo en que ya ha dicho el número] */
-const VOX={"sev":[5904936,"0rqo0nq00xko0nc00rvc0tk00yhc0tao0v8o0z4o0rco0s9c0rqo0w0o0v8o12w00v400odc0vmo0q20169c0xu00v400y3c14ko0ttc101c13so0u2o15vc0w5c0xpc0vdc10ao112o0w0o0vrc0swo0ulc1600112o10ao0ulc13jc153c0znc10tc153c0wo0101c12i00zio12rc0s4o13eo14bc0wo00y3c12rc112o0vdc0z9c0ow011c00x2016io13jc0vw010tc0uzc16000y3c0w0o11zc128o0weo112o12mo10ao0vmo0ulc10k00xu00weo0x200t1c11q010ao10600xg00ee00hw00es00mk00ls00mk00l4o0r800hi00kqo0mk00lio0mfc0nzc0y2o0z9c0wg00vrc0ze00hhc0jeo0ls00kco0j200n400p1c0es00uio0utc0ruo0qg00o8o0vuo0hs00udc0ijc0qpc0oqo0qdc0rk00nq00pjc0ow00my00oqo0pso0cqo0j400l6o0k5c0jpc0i800h6o0j9c0og00lc00iso0m600dhc0enc0hw00hrc0gzc0lwo0qbc0hi0","0g0b0e0d0m0f0l0f0h0e0d0f0g0j0d0o0q0e0p0h0l0l0k0o0t0i0o0o0r0e0k0q0l0o0v0k0n0k0l0j0p0s0n0u0n0s0r0s0m0k0q0v0w0o0w0w0x0y0t0i0q0q0n0s0s120z0s0v0j0r0o0p0u0w0t100u0q0g0m0q0q0t0t0s0u0r0s0h0h0e0e0l0p0q0s0v0p0q0r0t0j0m"],"vas":[6421440,"0t1c0vw011uo0xpc0zs016nc0znc0s4o0z9c0k3c11c00znc13o00q6o0wso0vrc0wo017600yqo0wa014200ze015qo19w010fc0x6o146o17oo0znc130o0x200uzc16wo13jc11lc0s4o12w00t1c0r8019400vi01cm012mo11lc142011go164o0xko117c12w010600wa00t6010y00tao0xyo11q0142017ao0qyo11q013xc0uq014u00y3c0t1c0znc1fq012mo0z0013jc128o12i017tc13so14yo12mo13so10k00uzc124015vc12w00z00164o0wso10ao0t1c0v4014u00dvc0l4o0gq00rvc0pso0qg00p5c0lio0jbc0jg00omo0ngo0qbc0ow00tc010ao13uo0vi00r3c0k5c0mdc0wlc0oi00nc00o000uyo0k3c18qo0ydc0vuo0se00p5c0s000qo013uo0moo0l9c0xc00og00sqo0vi00mtc0p6o0io00myo0uq00oao0kg00u2o0m2o0l1c0ps00o000o000slc0ds00lnc0le00g7c0mao0hrc0rco0ieo0qyo0ls00tao","0d0f0d0h0m0m0g0f0c090e0f0h0i0i0j0p0m0m090p0o0r0o0o0o0k0o0n0g0k0o0p0r0t0p0n0j0v0o0k0s0n0w0y0t0y0p0q0o0t0q0p0s0t0t0r0p0v0l110p0s140p0q0z0x0y0i0q0r0s0u0q0u0r0t0s0g0v0x0s0v0w0q110q0o0k0f0g0c0q0q0t0t0n0r0n0w0n0l0o"],"cat":[6523632,"12dc0rm00znc0xpc0yvc0rco10fc0wso10fc0ttc0yco0zwo11c01bko0weo153c16io0z4o146o106012i019mo171c1bko15m011zc11q017tc18uo11q01a0o0yvc0z9c0wso135c11q01cm0153c10tc169c0tao10ao15hc0vw010600xyo0yqo130o11uo12i00wjc1ajc11q00ym00zs0146o18q011q019dc11zc17ao12i012mo10oo13eo1ajc11uo1d000uuo16wo0qpc0rm019w010fc11go10k019w012i0146o0yqo17oo16wo12w00xu014ko19i016nc112o0yvc16nc0fy00hdc0h8o0my00k3c0nzc0mfc0po00ls00lio0kqo0k800qko0mao0kqo0vuo11hc17ao15800mio0l6o0lmo0nq00h400ls00hc00ijc12800txc12tc0pjc0xpc0pmo0wqo0rk00o8o0peo0rk00neo0l6o0qpc0jyo0n9c0fk00r400pa00idc0sqo0g000mio0pxc0m2o0q800ruo0kg00kg00m1c0ee00eio0dvc0e9c0snc0khc0ijc0qko0peo","090h0f0g0n0g0e0f0g0d0h0f0e0i0j0q0s0i0n0f0k0v0n0q0t0p0n0o0n0f0m0k0o0p0r0u0v0q0p0w0k0o0q0q0j0r0t0j0n0l0n0v0s0v0z1b120r0t0m0v0s0r0u0v0o120s0r0h0o0m0t0o0o0w0r0s0u0i110r0u0o100u0t0o0s0l0h0f0c0l0n0q0q0m0y0p0r0p0l0k"],"gal":[6916392,"13jc1b200wxc13so16nc0sio1aso16e010y018c01aeo0vdc16io0ttc17ao13eo0ze01f7c15co12dc14ko13a01bpc146o1g8o18c018uo0y3c13jc13xc142011c010fc0ugo0zs01d001gdc15m00v400pxc128o1aso0w0o1c8016e011go0xko16nc0w5c14200zs019rc1dwo0zs014200u2o135c1fgo10ao0ze00y801c800z000xg014200yqo19w017600tao171c16e01cm01bbc182o146o10ao12mo1060101c0vmo0tao1b6o15800yhc182o19rc1c3c130o13a012rc0j200jyo0ju00odc0lnc0rm00khc0uzc0mfc0mk00qko0pso0s000orc0x6o1g5c0wao0wso0xyo0xhc10ao0nuo0pa00nlc0i2o0z9c0ttc0utc10w00v40135c0wso1b9c0reo11hc0qko0ty00neo0hxc0s5c0nlc0pxc12tc0ia00wlc10tc0fpc0hs00edc0mdc0i2o0gao0pxc0rk00oqo0veo0mk00ieo0m1c0gq00o400i5c0e000glc0ugo0iso","0e0o0c070i0j090c0e0d080f0d0c0f0u0f0g0m0l0p0l0s0o0w0o0l0n0m0b0r0m0p0q0q0m0h0t0s0h0s0z0n0q0q0o0j0h0p0h0t0u0y0m0v0v0p0x0s0i0m0v0n0n0n0r0t0t0p0f0q0s160l100v0k0p0l0i0l0q0r0r0k0s0m0p0o090c0k0j0h0n0p0r0y0x0q0q0n0k0h"],"cun":[6480384,"13a0164o0uuo0ym00r8017fc10y017ao135c164o0wo012rc14yo0x200po00zio19dc0wa011zc0s4o0u2o0sio0y3c187c13eo18zc14bc13a0169c0ze016nc0weo0t1c176012mo19rc16s00swo0ym010oo0wso0uuo1fgo13eo128o10ao164o0vrc12400zio10y00yqo1ds00v8o0vi00ulc1e6015hc17oo0uq017fc0xko1flc0y3c15m01ao014u013a00x6o0vrc13a015vc0x2010oo0xko14yo0z00128o0xg00z0018lc12rc11uo0znc12mo13a00xg00xko0zwo0yvc0k800m600hmo0lnc0l9c0lwo0m1c0hrc0jyo0jbc0ijc0kco0omo0kqo0z9c0olc0xxc0n2o0wjc0iyo0q2o11mo0t600m600ow00m800ty00pc00p1c10w00nc00qu00wqo11s00slc0orc0vi00mo00qdc0nuo0se00r3c0wg00kvc0wg00xko0io00clc10w00l6o0dmo0kw00hxc0itc0neo0p1c0gq00w5c0snc0io00l4o0nzc0glc0uuo0khc0h8o","0r0f0c0j0h0k0q0f0d0e0e0m0f0k0e0l0r0l0l0e0j0q0n0o0p0w0u0o0r0c0j0m0m0v0q0p0p0l0k0j0q0o110u100z0w0p0v0l0t0q0n0t0r0w0x0u100i0r0w0u0v0r0r0p0s0v0p0s100r10100x0n0s0o0j110n0o0o0v170t0t0v0h0f0h0f0n0n0k0u0i0y0p0p0t0h0k"],"abu":[7411056,"0ty0169c0xu011uo10fc0zs01ao00yqo10y017601600130o0yqo1eao1d0013so0z9c16e01bbc0yhc14u016io17k011go1d001bg017oo17k010oo1dnc19dc130o1cqo101c13a013jc14yo1h0o17ao16nc13xc171c19i01bpc1ao0135c18uo11q01de01cco1e1c17oo16e01bpc12mo1eoo1ajc1aeo0rvc14g00z9c18go13o0182o14ko11q01b200x6o0w5c1h0o14yo1bbc16nc18c00z9c1b201gi012rc12dc10oo11go153c0y3c14u0142011c018go1c8012i0182o0j200fy00h8o0odc0pxc0vdc0swo0qbc0n2o0po00pso0qbc0qu00pxc0w000wqo11hc0x6o0pjc0sqo0v9c0yyo0s9c17oo0ps00t6o0kqo0rpc1c5c1c5c18go0xbc0q2o15mo0xmo0vi00z4o162o0v4011mo0nq00z4o19mo0ow018w010ao0itc0hxc0oqo0sqo0nk00q2o0wlc0kqo0sg00t6o0mfc0kvc0s9c0v8o0peo0ss00v400km00l4o0wa0","0f0c0b080i0j0f0e0f0b0m0f0h110h0p0i0o0q0b0n0r0m0h0k0q0l0u0o0a0p0n0e0q0m0s0k0j0y0l0q0n12170q0r0w0r100q0y0v160v0z150y100t0l0x0q0r110p0u0s0v160h0u0t0w0v0r0y100q100n0s0u0o0p0r0r0r0w0v0c0k0d0d0j0q100t0e0z0y0v0u0l0f"]};
+const VOX={"sev":[5904936,"0rqo0nq00xko0nc00rvc0tk00yhc0tao0v8o0z4o0rco0s9c0rqo0w0o0v8o12w00v400odc0vmo0q20169c0xu00v400y3c14ko0ttc101c13so0u2o15vc0w5c0xpc0vdc10ao112o0w0o0vrc0swo0ulc1600112o10ao0ulc13jc153c0znc10tc153c0wo0101c12i00zio12rc0s4o13eo14bc0wo00y3c12rc112o0vdc0z9c0ow011c00x2016io13jc0vw010tc0uzc16000y3c0w0o11zc128o0weo112o12mo10ao0vmo0ulc10k00xu00weo0x200t1c11q010ao10600xg00ee00hw00es00mk00ls00mk00l4o0r800hi00kqo0mk00lio0mfc0nzc0y2o0z9c0wg00vrc0ze00hhc0jeo0ls00kco0j200n400p1c0es00uio0utc0ruo0qg00o8o0vuo0hs00udc0ijc0qpc0oqo0qdc0rk00nq00pjc0ow00my00oqo0pso0cqo0j400l6o0k5c0jpc0i800h6o0j9c0og00lc00iso0m600dhc0enc0hw00hrc0gzc0lwo0qbc0hi0","2e1r2220362b362c2m24242c2g2u1y3m3w303m2i34352w3h482o3w3g3x282y3s343l4h353h30352r3o433c4e4i463y4238303v4i4k3h4m4o4r4w482q403s3a40445e52424e2x403h3m4e4k45544a3s2e3a3u3s464c434g3y432m2i2426393p3u444f3n3s3u472t3c"],"vas":[6421440,"0t1c0vw011uo0xpc0zs016nc0znc0s4o0z9c0k3c11c00znc13o00q6o0wso0vrc0wo017600yqo0wa014200ze015qo19w010fc0x6o146o17oo0znc130o0x200uzc16wo13jc11lc0s4o12w00t1c0r8019400vi01cm012mo11lc142011go164o0xko117c12w010600wa00t6010y00tao0xyo11q0142017ao0qyo11q013xc0uq014u00y3c0t1c0znc1fq012mo0z0013jc128o12i017tc13so14yo12mo13so10k00uzc124015vc12w00z00164o0wso10ao0t1c0v4014u00dvc0l4o0gq00rvc0pso0qg00p5c0lio0jbc0jg00omo0ngo0qbc0ow00tc010ao13uo0vi00r3c0k5c0mdc0wlc0oi00nc00o000uyo0k3c18qo0ydc0vuo0se00p5c0s000qo013uo0moo0l9c0xc00og00sqo0vi00mtc0p6o0io00myo0uq00oao0kg00u2o0m2o0l1c0ps00o000o000slc0ds00lnc0le00g7c0mao0hrc0rco0ieo0qyo0ls00tao","242a1y2h37382g271w1g262a2j2o2u3s3p3e3c2s483k3w3i3m3g3y3i3c2c363j3q40493p3h2r4i3o2z403g4k4w444y3o3y3n483s3p424c473w3o4i375c3n3z5q3q3q544r4y2s3r3w404c5i4c4148452e4g4r444m4s3u5a3r3j2y282e203u3q444a3e3z3f4m4a303h"],"cat":[6523632,"12dc0rm00znc0xpc0yvc0rco10fc0wso10fc0ttc0yco0zwo11c01bko0weo153c16io0z4o146o106012i019mo171c1bko15m011zc11q017tc18uo11q01a0o0yvc0z9c0wso135c11q01cm0153c10tc169c0tao10ao15hc0vw010600xyo0yqo130o11uo12i00wjc1ajc11q00ym00zs0146o18q011q019dc11zc17ao12i012mo10oo13eo1ajc11uo1d000uuo16wo0qpc0rm019w010fc11go10k019w012i0146o0yqo17oo16wo12w00xu014ko19i016nc112o0yvc16nc0fy00hdc0h8o0my00k3c0nzc0mfc0po00ls00lio0kqo0k800qko0mao0kqo0vuo11hc17ao15800mio0l6o0lmo0nq00h400ls00hc00ijc12800txc12tc0pjc0xpc0pmo0wqo0rk00o8o0peo0rk00neo0l6o0qpc0jyo0n9c0fk00r400pa00idc0sqo0g000mio0pxc0m2o0q800ruo0kg00kg00m1c0ee00eio0dvc0e9c0snc0khc0ijc0qko0peo","1h2g282g3f2a252a2f1z2i2d232n2t3r3y2q3f292y4e3f3t483m3c3h3c28383i3j3o444a4g3t3p4m2v3h3q3x2q3y473w3f323e4g444g586p5h3u46384u433u4e4i3j5g423y2j3k38483k3h4n3w424e2m5b3v4t3j544a4a3h40332k271u443e3s3p3d4u3l3w3p322y"],"gal":[6916392,"13jc1b200wxc13so16nc0sio1aso16e010y018c01aeo0vdc16io0ttc17ao13eo0ze01f7c15co12dc14ko13a01bpc146o1g8o18c018uo0y3c13jc13xc142011c010fc0ugo0zs01d001gdc15m00v400pxc128o1aso0w0o1c8016e011go0xko16nc0w5c14200zs019rc1dwo0zs014200u2o135c1fgo10ao0ze00y801c800z000xg014200yqo19w017600tao171c16e01cm01bbc182o146o10ao12mo1060101c0vmo0tao1b6o15800yhc182o19rc1c3c130o13a012rc0j200jyo0ju00odc0lnc0rm00khc0uzc0mfc0mk00qko0pso0s000orc0x6o1g5c0wao0wso0xyo0xhc10ao0nuo0pa00nlc0i2o0z9c0ttc0utc10w00v40135c0wso1b9c0reo11hc0qko0ty00neo0hxc0s5c0nlc0pxc12tc0ia00wlc10tc0fpc0hs00edc0mdc0i2o0gao0pxc0rk00oqo0veo0mk00ieo0m1c0gq00o400i5c0e000glc0ugo0iso","263h1s2u2o2s2i1z2a1y2i2c2038274e3c3h39333r33403j4o3j3x3f3a2p403d3n3u3s363q48482k42523q3q3u3o463k3n3q4c4a4u4a4o4f4n4r482o364g3c3h484d5a5i3m343q456143584g3v3l342t343x3v3y42424c3m3i2835312u3r3c4j3x504s3q4a4c302o"],"cun":[6480384,"13a0164o0uuo0ym00r8017fc10y017ao135c164o0wo012rc14yo0x200po00zio19dc0wa011zc0s4o0u2o0sio0y3c187c13eo18zc14bc13a0169c0ze016nc0weo0t1c176012mo19rc16s00swo0ym010oo0wso0uuo1fgo13eo128o10ao164o0vrc12400zio10y00yqo1ds00v8o0vi00ulc1e6015hc17oo0uq017fc0xko1flc0y3c15m01ao014u013a00x6o0vrc13a015vc0x2010oo0xko14yo0z00128o0xg00z0018lc12rc11uo0znc12mo13a00xg00xko0zwo0yvc0k800m600hmo0lnc0l9c0lwo0m1c0hrc0jyo0jbc0ijc0kco0omo0kqo0z9c0olc0xxc0n2o0wjc0iyo0q2o11mo0t600m600ow00m800ty00pc00p1c10w00nc00qu00wqo11s00slc0orc0vi00mo00qdc0nuo0se00r3c0wg00kvc0wg00xko0io00clc10w00l6o0dmo0kw00hxc0itc0neo0p1c0gq00w5c0snc0io00l4o0nzc0glc0uuo0khc0h8o","44281t312m2w3t2c1y26243g2s2v24343y3534252v3u3e3l3m4l4g3k3x1u2u38364i3q3q3m342y2s3q3k594e554y4l3l4h34483r43463w4l5m5l562o404n5k4k3y4s3o424i3m46583w5a554q3j423k2s5b3g3h484e6446464i2k4e2m273h3h2z4e2n5d3o3l4c2l30"],"abu":[7411056,"0ty0169c0xu011uo10fc0zs01ao00yqo10y017601600130o0yqo1eao1d0013so0z9c16e01bbc0yhc14u016io17k011go1d001bg017oo17k010oo1dnc19dc130o1cqo101c13a013jc14yo1h0o17ao16nc13xc171c19i01bpc1ao0135c18uo11q01de01cco1e1c17oo16e01bpc12mo1eoo1ajc1aeo0rvc14g00z9c18go13o0182o14ko11q01b200x6o0w5c1h0o14yo1bbc16nc18c00z9c1b201gi012rc12dc10oo11go153c0y3c14u0142011c018go1c8012i0182o0j200fy00h8o0odc0pxc0vdc0swo0qbc0n2o0po00pso0qbc0qu00pxc0w000wqo11hc0x6o0pjc0sqo0v9c0yyo0s9c17oo0ps00t6o0kqo0rpc1c5c1c5c18go0xbc0q2o15mo0xmo0vi00z4o162o0v4011mo0nq00z4o19mo0ow018w010ao0itc0hxc0oqo0sqo0nk00q2o0wlc0kqo0sg00t6o0mfc0kvc0s9c0v8o0peo0ss00v400km00l4o0wa0","2b1w1r2a2o2q3822281q38262k2v2o3p3g3j3s2q3c3v383h4d3p344a3j2k3m3m3e4z3a413q3w4w343u3e5h644i3u4l40563q4u4g6k5e655u4w544g324t3u3w743o4b434f5z3f4c464k4e3y4w563u563c404a3h3m3y3v494l4g2n2z201w3l3r555g36544v4s5c333d"]};
 
 const presOf=id=>PRES.find(x=>x.id===id)||PRES[0];
 let presId=null; /* en el móvil de un invitado manda el presentador del anfitrión */
@@ -1747,7 +1806,7 @@ const NP=Object.keys(PICANTES),CK=[...Array.from({length:90},(_,i)=>'b'+(i+1)),.
 const vIdx={};
 function vox(v){
  if(vIdx[v])return vIdx[v];const[,ln,ct]=VOX[v],o={};let a=0;
- CK.forEach((k,i)=>{const n=parseInt(ln.substr(i*4,4),36),c=i<NB?parseInt(ct.substr(i*2,2),36):0;o[k]={a,b:a+n,num:c/20};a+=n}); /* num: segundo en que ya ha dicho el número */
+ CK.forEach((k,i)=>{const n=parseInt(ln.substr(i*4,4),36),c=i<NB?parseInt(ct.substr(i*2,2),36):0;o[k]={a,b:a+n,num:c/100};a+=n}); /* num: segundo en que ya ha dicho el número */
  return vIdx[v]=o;
 }
 const packs={},packOK=v=>!!packs[v]&&packs[v].st==='ok';
@@ -1770,6 +1829,15 @@ function loadPack(v){
 }
 function clipURL(v,key){const k=packs[v];if(!k||k.st!=='ok')return null;if(k.url[key])return k.url[key];const x=vox(v)[key];return x?k.url[key]=URL.createObjectURL(k.blob.slice(x.a,x.b,'audio/mpeg')):null}
 
+/* solo el número: la misma grabación hasta que acaba de decirlo y un cuarto de segundo de silencio. Es un audio con su final, no una frase que haya que parar a tiempo:
+   parar un <audio> se come la última sílaba en muchos altavoces y móviles. Cada bloque del MP3 dura 24 ms y uno a ceros es silencio */
+function numBlob(v,key){
+ const k=packs[v],x=vox(v)[key];if(!k||k.st!=='ok'||!x)return null;
+ const tb=TIENDA?144:168,n=Math.min(Math.ceil(x.num/.024)+1,Math.floor((x.b-x.a)/tb)),z=new Uint8Array(tb);z.set([255,243,TIENDA?100:116,196]);
+ return new Blob([k.blob.slice(x.a,x.a+n*tb),...Array(11).fill(z)],{type:'audio/mpeg'});
+}
+function numURL(v,key){const k=packs[v];if(!k||k.st!=='ok')return null;return k.url['#'+key]||(k.url['#'+key]=URL.createObjectURL(numBlob(v,key)))}
+
 /* ================= hablar =================
    Un único <audio>, activado con el primer toque: suena aunque el iPhone esté en silencio. Una sola cola: cada frase espera a la anterior. */
 const voiceEl=new Audio();voiceEl.preload='auto';voiceEl.setAttribute('playsinline','');
@@ -1777,7 +1845,7 @@ const SILENT=(()=>{const n=1600,b=new Uint8Array(44+n).fill(128),d=new DataView(
 let unlocked=false,vq=[],vNow=null,vStop=null,vGen=0,vFails=0,played=0,guestVoice=null;
 function unlock(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- ac();if(unlocked||vNow)return;unlocked=true;
+ ac();sfxLista();if(unlocked||vNow)return;unlocked=true;
  try{voiceEl.src=SILENT;const p=voiceEl.play();if(p)p.catch(e=>{if(e&&e.name!=='AbortError')unlocked=false})}catch(e){unlocked=false}
 }
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,unlock,{capture:true,passive:true});
@@ -1788,21 +1856,21 @@ let tkT;function talk(on,ms){clearTimeout(tkT);document.body.classList.toggle('t
 /* ¿ya se ha oído el número de la bola que está sonando? */
 const dicho=()=>{const it=vNow;if(!it||!it.n||it.mudo||!packOK(it.v))return true;return it.t0?(it.wa?(Date.now()-it.t0)/1000:voiceEl.currentTime)>=it.ya-.05:Date.now()-it.q>1500};
 function playEl(it,u){return new Promise((res,rej)=>{
- let fin=false,iv;const end=f=>{if(fin)return;fin=true;clearTimeout(t1);clearInterval(iv);voiceEl.onended=voiceEl.onerror=null;vStop=null;f()},t1=setTimeout(()=>end(res),25000);
+ let fin=false;const end=f=>{if(fin)return;fin=true;clearTimeout(t1);voiceEl.onended=voiceEl.onerror=null;vStop=null;f()},t1=setTimeout(()=>end(res),25000);
  vStop=()=>{try{voiceEl.pause()}catch(e){}end(res)};
  voiceEl.onended=()=>end(res);voiceEl.onerror=()=>end(()=>rej(new Error('audio')));
  voiceEl.src=u;
  try{voiceEl.preservesPitch=true;voiceEl.webkitPreservesPitch=true;voiceEl.defaultPlaybackRate=voiceEl.playbackRate=pace().v}catch(e){}
  const p=voiceEl.play();
- const ok=()=>{played++;it.t0=Date.now();if(it.cut)iv=setInterval(()=>{if(voiceEl.currentTime>=it.cut&&vStop)vStop()},40)};
+ const ok=()=>{played++;it.t0=Date.now()};
  if(p)p.then(ok,e=>end(()=>rej(e)));else ok();
 })}
 /* si el reproductor normal falla, la misma grabación por la vía de los efectos: antes que la voz del dispositivo */
 async function playWA(it){
  const a=ac(),x=vox(it.v)[it.k];if(!a||!packOK(it.v)||!x)throw new Error('audio');
- const g=vGen,d=await a.decodeAudioData(await packs[it.v].blob.slice(x.a,x.b).arrayBuffer());if(g!==vGen)return;
+ const g=vGen,d=await a.decodeAudioData(await(it.cut?numBlob(it.v,it.k):packs[it.v].blob.slice(x.a,x.b)).arrayBuffer());if(g!==vGen)return;
  await new Promise(r=>{const s=a.createBufferSource();let t;const fin=()=>{clearTimeout(t);vStop=null;r()};s.buffer=d;s.connect(a.destination);s.onended=fin;vStop=()=>{try{s.stop()}catch(e){}fin()};
-  s.start();it.wa=true;it.t0=Date.now();played++;if(it.on&&!it.puesto)it.on();t=setTimeout(it.cut?vStop:fin,(it.cut||d.duration+.3)*1000)});
+  s.start();it.wa=true;it.t0=Date.now();played++;if(it.on&&!it.puesto)it.on();t=setTimeout(fin,(d.duration+.3)*1000)});
 }
 async function pump(){
  if(vNow)return;const g=vGen;
@@ -1812,12 +1880,12 @@ async function pump(){
    it.mudo=true;if(it.on)it.on();talk(true,900);
    await new Promise(r=>{const t=setTimeout(r,(900+it.t.length*42)/pace().v);vStop=()=>{clearTimeout(t);r()}});vStop=null;
   }else try{
-   let u=clipURL(it.v,it.k),pr=null;
-   if(!u){pr=loadPack(it.v);pr.catch(()=>{});if(it.k==='intro1')u='audio/hola-'+it.v+VV;else{await pr;if(g!==vGen)return;u=clipURL(it.v,it.k)}}
+   const url=()=>it.cut?numURL(it.v,it.k):clipURL(it.v,it.k);let u=url(),pr=null;
+   if(!u){pr=loadPack(it.v);pr.catch(()=>{});if(it.k==='intro1')u='audio/hola-'+it.v+VV;else{await pr;if(g!==vGen)return;u=url()}}
    if(it.on){it.puesto=true;it.on()}talk(true);
    try{await playEl(it,u)}catch(e){ /* el saludo suelto no está (sin conexión): vale el del paquete */
     if(!pr||it.k!=='intro1'||/NotAllowed|Abort/.test(e&&e.name))throw e;
-    await pr;if(g!==vGen)return;await playEl(it,clipURL(it.v,it.k));
+    await pr;if(g!==vGen)return;await playEl(it,url());
    }
    vFails=0;
   }catch(e){
@@ -1829,7 +1897,7 @@ async function pump(){
   talk(false);vNow=null;it.done();
  }
 }
-/* say('line2') · o.now corta lo que esté sonando · o.cut segundos · o.on al empezar · o.force aunque la voz esté apagada. Devuelve una promesa que acaba con la frase */
+/* say('line2') · o.now corta lo que esté sonando · o.cut solo el número · o.on al empezar · o.force aunque la voz esté apagada. Devuelve una promesa que acaba con la frase */
 function say(k,o={}){
  const p=o.p||P();
  return new Promise(done=>{

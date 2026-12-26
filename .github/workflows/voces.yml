@@ -1,0 +1,37 @@
+name: Grabar las voces
+# Se lanza a mano o al cambiar voces/pedido.txt («prueba» o «todo»). El resultado va a la rama voces-nuevas.
+on:
+  workflow_dispatch:
+    inputs:
+      modo: { description: 'prueba (una frase por voz) o todo', type: choice, options: [prueba, todo], default: prueba }
+  push:
+    branches: [main]
+    paths: ['voces/pedido.txt']
+permissions:
+  contents: write
+concurrency: { group: voces }
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Recuperar lo ya grabado
+        run: |
+          mkdir -p salida
+          if git fetch --depth 1 origin voces-nuevas; then git archive FETCH_HEAD | tar x -C salida; fi
+      - name: Grabar
+        env:
+          GOOGLE_KEY: ${{ secrets.GOOGLE_KEY }}
+          PEDIDO: ${{ inputs.modo }}
+        run: |
+          M="${PEDIDO:-$(head -1 voces/pedido.txt | tr -cd 'a-z')}"
+          python3 voces/graba.py "$M"
+      - name: Guardar
+        if: always()
+        run: |
+          cd salida && [ -n "$(ls -A)" ] || exit 0
+          git init -q -b voces-nuevas && git add -A
+          git -c user.name=bingo -c user.email=bingo@users.noreply.github.com commit -qm "Voces nuevas"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" voces-nuevas

@@ -175,12 +175,12 @@ body.xmas .xbadge{display:block}
 .addrow .fi button{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--mute)}.addrow .fi svg{width:23px;height:23px}
 #s-add{min-height:52px;padding:0 20px}
 .roster{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.pl{display:flex;flex-wrap:wrap;align-items:center;max-width:100%;padding:4px;border-radius:24px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff1f}
+.pl{display:flex;align-items:center;max-width:100%;padding:4px;border-radius:999px;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff1f}
 .pl.new{animation:pop .45s var(--spring)}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .pl .nm{min-height:36px;padding:0 2px 0 9px;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl span.nm{padding-right:14px;line-height:36px}
-.pl .modo{flex:none;min-height:30px;line-height:30px;margin-left:8px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:650;background:#ffffff24;color:var(--mute);white-space:nowrap}.pl .modo.on{background:#fff;color:#15101f}.pl .modo.fijo{background:none;padding:0 4px;color:var(--mute2)}
+.pl .modo{flex:none;min-height:30px;line-height:30px;margin-left:8px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:650;background:#ffffff24;color:var(--mute);white-space:nowrap}.pl .modo,.pl .pay{margin-left:5px;padding:0 8px}.pl .nm{min-width:0}.pl .modo.num{min-width:30px;padding:0 6px;text-align:center;font-variant-numeric:tabular-nums}.pl .modo.on{background:#fff;color:#15101f}.pl .modo.fijo{background:none;padding:0 4px;min-width:0;color:var(--mute2)}
 .modos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px;font-size:15px;font-weight:600;color:var(--mute)}#gu-modo:empty{display:none}
 .pl .x{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--mute2)}.pl .x svg{width:15px;height:15px}
 .pl .x:hover{color:#ff8f87}
@@ -587,7 +587,6 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
     </div>
     <div class="sec glass">
      <h3>Reglas</h3>
-     <div class="rule"><span>Chistes<small>Los picantes, sin niños delante</small></span><div class="mini-seg" id="s-rimas"><button data-v="familiar">Familiares</button><button data-v="picante">Picantes</button></div></div>
      <details class="more" id="s-more"><summary><span>Premios, bote y más<small id="s-more-t"></small></span></summary>
      <div class="rule"><span>Premios</span><div class="mini-seg" id="s-prizes"><button data-v="lb">Línea y bingo</button><button data-v="l2b">Tres premios</button><button data-v="b">Solo bingo</button></div></div>
      <div class="rule"><span>Bote por cartón<small id="s-bote-t"></small></span><input class="field" id="s-bote" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0 €" aria-label="Bote por cartón en euros" style="width:104px;flex:none;min-height:46px"></div>
@@ -596,7 +595,7 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
      <div class="rule"><span>Bola de oro<small>Un número escondido da un punto extra a quien lo tenga</small></span><div class="mini-seg" id="s-oro"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
      <div class="rule" id="r-strict"><span>Cantar a tiempo<small>Quien marca a mano tiene que cantar antes de la siguiente bola</small></span><div class="mini-seg" id="s-strict"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
      <div class="rule" id="r-sec"><span>Lo que le falta a cada uno<small id="s-sec-t"></small></span><div class="mini-seg" id="s-sec"><button data-v="sec">Solo anfitrión</button><button data-v="vis">Todos</button></div></div>
-     <p class="note">La app solo apunta quién ha pagado y quién gana. No cobra ni mueve dinero.</p>
+     <p class="note">En la lista, toca el importe de cada uno cuando pague. La app solo lo apunta y dice quién gana. No cobra ni mueve dinero.</p>
      </details>
     </div>
    </div>
@@ -1885,6 +1884,7 @@ function openPresenters(){
  <p class="pdesc" id="pr-st" data-v="${p.v}">${esc(packTxt(p.v)||p.desc)}</p>
  <button class="rule" data-a="tur" role="switch" aria-checked="${porTurnos()}" style="width:100%;text-align:left"><span>Relevo en cada revancha<small>Cada partida la canta otro, y así no se repiten los chistes</small></span><i class="sw"></i></button>
  <div class="rule pila"><span>Qué dice en cada bola<small>${{si:'El número y su chiste, siempre',alt:'Solo el número, y un chiste cada tres bolas más o menos',una:'Cada chiste, una vez por noche; después, solo el número',no:'Solo el número. Para ir al grano'}[CFG.rim||'alt']}</small></span><div class="mini-seg" id="prim">${[['alt','Alterno'],['si','Chiste'],['una','Sin repetir'],['no','Número']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(CFG.rim||'alt')===v}">${t}</button>`).join('')}</div></div>
+ ${TIENDA||CFG.rim==='no'?'':`<div class="rule"><span>Chistes<small>Los picantes, sin niños delante</small></span><div class="mini-seg" id="prpi">${[['familiar','Familiares'],['picante','Picantes']].map(([v,t])=>`<button data-v="${v}" aria-pressed="${(S.rimas||'familiar')===v}">${t}</button>`).join('')}</div></div>`}
  <div class="rule"><span>Ritmo<small>De la voz y del modo automático</small></span><div class="mini-seg" id="prate">${Object.entries(PACE).map(([k,x])=>`<button data-v="${k}" aria-pressed="${(CFG.pace||'n')===k}">${x.n}</button>`).join('')}</div></div>
  <button class="rule" data-a="com" role="switch" aria-checked="${CFG.comment!==false}" style="width:100%;text-align:left"><span>Comentarios entre bolas<small>De vez en cuando suelta una de las suyas</small></span><i class="sw"></i></button></div>`;
  packProg(p.v);
@@ -1894,6 +1894,7 @@ function openPresenters(){
   const c=e.target.closest('[data-pres]');if(c){setPres(c.dataset.pres);re();return}
   if(e.target.closest('[data-a=tur]')){CFG.turnos=!porTurnos();if(VIEW==='game')reparteTurnos();save();syncPres();re();return}
   if(e.target.closest('[data-a=com]')){CFG.comment=CFG.comment===false;save();re();return}
+  const pi=e.target.closest('#prpi button');if(pi){S.rimas=pi.dataset.v;save();broadcast();SFX.tick();re();return}
   const rt=e.target.closest('#prate button');if(rt){CFG.pace=rt.dataset.v;save();say('line1',{now:true,force:true});updateAuto();re();return}
   const rm=e.target.closest('#prim button');if(rm){CFG.rim=rm.dataset.v;save();const n=pick(LUCIDAS[P().v]),x=vox(P().v)['b'+n];say('b'+n,{now:true,force:true,t:CFG.rim==='no'?soloNum(n):rima(n,'familiar'),cut:CFG.rim==='no'?x.num:0});re();return}
  };
@@ -2020,7 +2021,7 @@ function openSetup(){
  if(S.phase!=='setup'){const keep=S.players.map(p=>({...p,cards:null,marks:[],nc:nCart(p),prox:null,el:null}));const keepS={mode:S.mode,bote:S.bote,code:S.code,gameNo:S.gameNo,oro:S.oro,prizes:S.prizes,split:S.split,rimas:S.rimas,strict:S.strict,sec:S.sec,jack:S.jack,place:S.place,gen:S.gen,kicked:S.kicked||[]};S=fresh();Object.assign(S,keepS,{players:keep})}
  turno++;callar();show('setup');renderSetup();if(S.mode==='online')hostOpen();loadPack(P().v).catch(()=>{});
 }
-const REGLAS=[['#s-oro','oro',0],['#s-prizes','prizes',0],['#s-rimas','rimas',0],['#s-strict','strict',0],['#s-sec','sec',0],['#s-jack','jack',0],['#s-split','split',0]];
+const REGLAS=[['#s-oro','oro',0],['#s-prizes','prizes',0],['#s-strict','strict',0],['#s-sec','sec',0],['#s-jack','jack',0],['#s-split','split',0]];
 /* en las tiendas no hay dinero ni chistes picantes, tampoco si llegan de una copia o de una partida ajena */
 function sinDinero(){if(TIENDA)Object.assign(S,{bote:0,jack:'no',split:'b',rimas:'familiar'})}
 function renderSetup(){
@@ -2047,9 +2048,9 @@ const cambioLista=()=>{save();renderRoster();broadcast(true)};
 const repetido=(v,yo)=>S.players.some(p=>p!==yo&&p.name.toLowerCase()===v.toLowerCase());
 function renderRoster(){
  const n=S.players.length;
- $('#s-roster').innerHTML=n?S.players.map(p=>`<li class="pl${p.id===lastAdded?' new':''}">${avatar(p,'button',` data-col="${p.id}" aria-label="Cambiar el color de ${esc(p.name)}" title="Cambiar color"`)}<button class="nm" data-ren="${p.id}" title="Cambiar nombre">${esc(p.name)}${p.on?'<i class="dot on" title="Conectado"></i>':p.gid?'<i class="dot" title="Desconectado"></i>':''}</button>${S.bote?`<button class="pay${p.paid?' on':''}" data-pay="${p.id}">${p.paid?'Pagado':'Debe '+eur(S.bote*nCart(p))}</button>`:''}${enSuMovil(p)?`<span class="modo fijo" title="Los elige en su móvil">${cartTxt(nCart(p))}</span>`:`<button class="modo" data-car="${p.id}" aria-label="Cartones de ${esc(p.name)}: ${nCart(p)}. Elegir">${cartTxt(nCart(p))}</button>`}${enSuMovil(p)?`<span class="modo fijo" title="Lo elige en su móvil">${p.man?'A mano':'Auto'}</span>`:`<button class="modo${p.man?' on':''}" data-man="${p.id}" aria-label="${esc(p.name)} marca ${p.man?'a mano':'en automático'}. Cambiar">${p.man?'A mano':'Auto'}</button>`}<button class="x" data-del="${p.id}" aria-label="Quitar a ${esc(p.name)}">${IC.x}</button></li>`).join(''):`<li class="empty">${S.mode==='online'?'Apúntate tú si también juegas. Los demás aparecen aquí en cuanto entren desde su móvil.':'Apunta a los que vais a jugar. Hacen falta al menos dos.'}</li>`;
+ $('#s-roster').innerHTML=n?S.players.map(p=>`<li class="pl${p.id===lastAdded?' new':''}">${avatar(p,'button',` data-col="${p.id}" aria-label="Cambiar el color de ${esc(p.name)}" title="Cambiar color"`)}<button class="nm" data-ren="${p.id}" title="Cambiar nombre">${esc(p.name)}${p.on?'<i class="dot on" title="Conectado"></i>':p.gid?'<i class="dot" title="Desconectado"></i>':''}</button>${S.bote?`<button class="pay${p.paid?' on':''}" data-pay="${p.id}" aria-label="${esc(p.name)} ${p.paid?'ha pagado':'debe'} ${eur(S.bote*nCart(p))}. Cambiar">${p.paid?'✓ ':''}${eur(S.bote*nCart(p)).replace(',00','')}</button>`:''}${enSuMovil(p)?`<span class="modo fijo num" title="${cartTxt(nCart(p))}. Los elige en su móvil" aria-label="${cartTxt(nCart(p))}">${nCart(p)}</span>`:`<button class="modo num" data-car="${p.id}" aria-label="Cartones de ${esc(p.name)}: ${nCart(p)}. Elegir">${nCart(p)}</button>`}${enSuMovil(p)?`<span class="modo fijo" title="Lo elige en su móvil">${p.man?'A mano':'Auto'}</span>`:`<button class="modo${p.man?' on':''}" data-man="${p.id}" aria-label="${esc(p.name)} marca ${p.man?'a mano':'en automático'}. Cambiar">${p.man?'A mano':'Auto'}</button>`}<button class="x" data-del="${p.id}" aria-label="Quitar a ${esc(p.name)}">${IC.x}</button></li>`).join(''):`<li class="empty">${S.mode==='online'?'Apúntate tú si también juegas. Los demás aparecen aquí en cuanto entren desde su móvil.':'Apunta a los que vais a jugar. Hacen falta al menos dos.'}</li>`;
  lastAdded='';
- $('#s-mark-t').hidden=!n;$('#s-mark-t').textContent=S.mode==='online'?'Cada jugador elige en su móvil sus cartones y si los marca la app o él. Para quien juegue sin móvil, elígelo tú tocando junto a su nombre.':'Junto a cada nombre se elige con qué cartones juega y si los marca la app («Auto») o él.';
+ $('#s-mark-t').hidden=!n;$('#s-mark-t').textContent=S.mode==='online'?'El número son los cartones de cada uno. Cada jugador elige en su móvil cuántos lleva y si los marca la app o él. Para quien juegue sin móvil, tócalo tú junto a su nombre.':'El número son los cartones de cada uno: tócalo para elegirlos. Con «Auto» los marca la app; tócalo para marcarlos a mano.';
  $('#s-count').textContent=n;$('#s-save').hidden=$('#s-clear').hidden=n<2;$('#s-fill').hidden=n>1;$('#s-start').disabled=n<2;
  const c=totalCards();$('#s-hint').textContent=n<2?(n?'Falta al menos un jugador más':'Añade al menos dos jugadores'):`${n} jugadores · ${c} cartones distintos`;
 }

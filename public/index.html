@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!--NT--><script>if(/\.github\.io$/.test(location.hostname)&&!/[?&]antigua\b/.test(location.search))location.replace('https://bingazo.kaosenzzo.workers.dev/'+location.hash)</script><!--/NT-->
 <title>Bingazo</title>
-<meta name="claude:search" content="Bingazo es un bingo de 90 bolas para jugar en grupo, en una sola pantalla o cada uno desde su móvil con un código. Seis presentadores ilustrados con voz grabada (sevillano, vasco, catalán, gallego, cuñado y abuela) cantan cada número con sus propios chistes, distintos en cada presentador. Reparte cartones, detecta línea y bingo, lleva la clasificación y las cuentas de la noche y tiene modo tele. Estética de cristal translúcido sobre un fondo de color.">
+<meta name="claude:search" content="Bingazo es un bingo de 90 bolas para jugar en grupo, en una sola pantalla o cada uno desde su móvil con un código. Seis presentadores ilustrados con voz grabada (sevillano, vasco, catalán, gallego, cuñado y abuela) cantan cada número con sus propios chistes, distintos en cada presentador. Reparte cartones, detecta línea y bingo, lleva la clasificación de la noche y tiene modo tele. Estética de cristal translúcido sobre un fondo de color.">
 <style>
 @font-face{font-family:Inter;src:url(fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* Cristal sobre un fondo vivo: paneles de vidrio ahumado con canto luminoso, tipografía de sistema Apple (SF) con Inter de respaldo. */
@@ -587,15 +587,11 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
     </div>
     <div class="sec glass">
      <h3>Reglas</h3>
-     <details class="more" id="s-more"><summary><span>Premios, bote y más<small id="s-more-t"></small></span></summary>
+     <details class="more" id="s-more"><summary><span>Premios y más<small id="s-more-t"></small></span></summary>
      <div class="rule"><span>Premios</span><div class="mini-seg" id="s-prizes"><button data-v="lb">Línea y bingo</button><button data-v="l2b">Tres premios</button><button data-v="b">Solo bingo</button></div></div>
-     <div class="rule"><span>Bote por cartón<small id="s-bote-t"></small></span><input class="field" id="s-bote" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0 €" aria-label="Bote por cartón en euros" style="width:104px;flex:none;min-height:46px"></div>
-     <div class="rule" id="r-split"><span>Reparto del bote<small>Línea / bingo</small></span><div class="mini-seg" id="s-split"><button data-v="a">20/80</button><button data-v="b">30/70</button><button data-v="c">40/60</button></div></div>
-     <div class="rule" id="r-jack"><span>Bote acumulado<small>Se guarda el 10 % de cada bote. Se lo lleva quien cante bingo en esas bolas o menos</small></span><div class="mini-seg" id="s-jack"><button data-v="no">No</button><button data-v="40">40</button><button data-v="45">45</button><button data-v="50">50</button></div></div>
      <div class="rule"><span>Bola de oro<small>Un número escondido da un punto extra a quien lo tenga</small></span><div class="mini-seg" id="s-oro"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
      <div class="rule" id="r-strict"><span>Cantar a tiempo<small>Quien marca a mano tiene que cantar antes de la siguiente bola</small></span><div class="mini-seg" id="s-strict"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
      <div class="rule" id="r-sec"><span>Lo que le falta a cada uno<small id="s-sec-t"></small></span><div class="mini-seg" id="s-sec"><button data-v="sec">Solo anfitrión</button><button data-v="vis">Todos</button></div></div>
-     <p class="note">En la lista, toca el importe de cada uno cuando pague. La app solo lo apunta y dice quién gana. No cobra ni mueve dinero.</p>
      </details>
     </div>
    </div>
@@ -1485,7 +1481,7 @@ function load(d){
  if(d&&d.CFG){CFG=Object.assign(CFG,d.CFG);if(!d.CFG.alt&&CFG.rim==='si')CFG.rim='alt'}CFG.alt=1;if(!CFG.sec){CFG.sec=1;S.sec='sec'} /* una sola vez: «Alterno» pasa a ser lo normal también para quien ya tenía la app */
  /* ajustes de versiones anteriores: presentadores retirados y velocidad en segundos */
  CFG.presenter=presOf(CFG.presenter).id;if(CFG.speed){CFG.pace=CFG.speed<=4?'r':CFG.speed>=9?'t':'n';delete CFG.speed;delete CFG.rate}
- CFG.auto=false;document.body.classList.toggle('tv',!!CFG.tv);if(TIENDA)Object.assign(S,{bote:0,jack:'no',rimas:'familiar'});
+ CFG.auto=false;document.body.classList.toggle('tv',!!CFG.tv);sinDinero();S.money=null;
  return d;
 }
 
@@ -1539,7 +1535,7 @@ function settle(ws){
  if(jackOn()){SESS.jackpot=(SESS.jackpot||0)+cut;if(S.bingoBall<=jackLimit()){jackWon=SESS.jackpot;ws.forEach(p=>net[p.name]+=jackWon/ws.length);SESS.jackpot=0}}
  return{net,pot,lineShare,twoShare,bingoShare,jackWon};
 }
-function accounts(){if(TIENDA)return[];const a={};for(const h of SESS.history)for(const[n,v]of Object.entries(h.money||{}))a[n]=(a[n]||0)+v;return Object.entries(a).sort((x,y)=>y[1]-x[1])}
+const accounts=()=>[]; /* sin dinero no hay cuentas */
 /* cuántos cartones lleva cada uno: lo decide el jugador (p.nc), y p.prox guarda los que ha elegido para la partida gn */
 const nCart=p=>p.cards&&p.cards.length?p.cards.length:p.nc||1;
 const cartTxt=n=>plural(n,'cartón','cartones');
@@ -2090,15 +2086,14 @@ function openSetup(){
  if(S.phase!=='setup'){const keep=S.players.map(p=>({...p,cards:null,marks:[],nc:nCart(p),prox:null,el:null}));const keepS={mode:S.mode,bote:S.bote,code:S.code,gameNo:S.gameNo,oro:S.oro,prizes:S.prizes,split:S.split,rimas:S.rimas,strict:S.strict,sec:S.sec,jack:S.jack,place:S.place,gen:S.gen,kicked:S.kicked||[]};S=fresh();Object.assign(S,keepS,{players:keep})}
  turno++;callar();show('setup');renderSetup();if(S.mode==='online')hostOpen();loadPack(P().v).catch(()=>{});
 }
-const REGLAS=[['#s-oro','oro',0],['#s-prizes','prizes',0],['#s-strict','strict',0],['#s-sec','sec',0],['#s-jack','jack',0],['#s-split','split',0]];
-/* en las tiendas no hay dinero ni chistes picantes, tampoco si llegan de una copia o de una partida ajena */
-function sinDinero(){if(TIENDA)Object.assign(S,{bote:0,jack:'no',split:'b',rimas:'familiar'})}
+const REGLAS=[['#s-oro','oro',0],['#s-prizes','prizes',0],['#s-strict','strict',0],['#s-sec','sec',0]];
+/* ninguna versión lleva dinero, tampoco si llega de una copia o de una partida ajena; en las tiendas, además, no hay chistes picantes */
+function sinDinero(){Object.assign(S,{bote:0,jack:'no',split:'b'});if(TIENDA)S.rimas='familiar'}
 function renderSetup(){
  sinDinero();if(S.jack==='si')S.jack='45';
  segs('#s-mode',S.mode);for(const[id,k]of REGLAS)segs(id,S[k]);
  $('#r-strict').hidden=S.mode!=='online'&&!S.players.some(p=>p.man);$('#r-sec').hidden=S.mode!=='online';$('#s-sec-t').textContent=S.sec==='sec'?'Cada invitado ve solo lo suyo':'Todos ven lo que les falta a los demás';
- if(!TIENDA){$('#r-split').hidden=S.prizes!=='lb';const l=Math.round(shares().l*100);$('#s-bote-t').textContent=S.prizes==='b'?'Todo para el bingo':S.prizes==='l2b'?'20 % línea, 30 % dos líneas, 50 % bingo':`${l} % para la línea y ${100-l} % para el bingo`;if(document.activeElement!==$('#s-bote'))$('#s-bote').value=S.bote||''}
- $('#s-more-t').textContent=[{lb:'Línea y bingo',l2b:'Línea, dos líneas y bingo',b:'Solo bingo'}[S.prizes],TIENDA?'':S.bote?'bote de '+eur(S.bote)+' por cartón':'sin bote'].filter(Boolean).join(' · ');
+ $('#s-more-t').textContent=[{lb:'Línea y bingo',l2b:'Línea, dos líneas y bingo',b:'Solo bingo'}[S.prizes]];
  syncPres();renderRoster();renderGroups();renderLobby();
 }
 let lastAdded='';
@@ -2148,7 +2143,6 @@ const elige=(id,f)=>$(id)&&($(id).onclick=e=>{const b=e.target.closest('button')
 elige('#s-mode',v=>{S.mode=v;setTimeout(()=>v==='online'?hostOpen():hostClose(),0)});
 for(const[id,k,num]of REGLAS)elige(id,v=>{S[k]=num?+v:v;broadcast()});
 $('#s-pres').onclick=()=>openPresenters();
-if(!TIENDA)$('#s-bote').oninput=e=>{S.bote=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);save();renderSetup()};
 $('#s-back').onclick=()=>{callar();show('home')};
 $('#s-start').onclick=()=>startGame();
 
@@ -2709,7 +2703,7 @@ $('#menu').onclick=e=>{
  else if(a==='undo')confirmBox('¿Deshacer la última bola?',`El ${ultima()} vuelve al bombo, mezclado con el resto.`,'Deshacer',undoBall,true);
  else if(a==='re')mid?confirmBox('¿Repetir la partida?','Se reparten cartones nuevos y se pierde la partida en curso.','Repetir',rematch):rematch();
  else if(a==='new')mid?confirmBox('¿Cambiar jugadores o reglas?','La partida en curso se pierde. Los jugadores se quedan apuntados.','Cambiar',openSetup):openSetup();
- else if(a==='rk')confirmBox('¿Cerrar la noche?',`La clasificación${TIENDA?' de hoy se guarda':' y las cuentas de hoy se guardan'} en «Noches anteriores», en Marcador, y empezáis de cero.`,'Cerrar',()=>{archiveNight();save();renderStats();toast('Noche cerrada')},true);
+ else if(a==='rk')confirmBox('¿Cerrar la noche?',`La clasificación de hoy se guarda en «Noches anteriores», en Marcador, y empezáis de cero.`,'Cerrar',()=>{archiveNight();save();renderStats();toast('Noche cerrada')},true);
  else if(a==='home')salir();
 };
 function salir(){turno++;premio=busy=false;CFG.auto=false;quietos();callar();show('home')}
@@ -3040,12 +3034,12 @@ function guestUpdate(){
  const len=drawn.length,noL=(st.l||[]).includes(me?.id)||((st.l||[]).length&&st.lb!==len),noD=!(st.l||[]).length||(st.l2||[]).includes(me?.id)||((st.l2||[]).length&&st.l2b!==len);
  slot('act',!me?'':!conCarton?`<div class="rx" style="margin-top:0">${rxHTML(!st.nm)}</div>`:(juega&&!auto?`<div class="claims${st.pz==='l2b'?' three':''}">${st.pz!=='b'?`<button class="btn l" data-claim="l"${noL?' disabled':''}>¡Línea!</button>`:''}${st.pz==='l2b'?`<button class="btn l2" data-claim="d"${noD?' disabled':''}>¡Dos líneas!</button>`:''}<button class="btn grad" data-claim="b"${st.pz==='b'?' style="grid-column:1/-1"':''}>¡Bingo!</button></div>`:'')+(st.ph==='over'?'<p class="shint" style="margin:0">Quien lleva el bombo decide si hay revancha.</p>':`<div class="rx" style="margin-top:${juega&&!auto?12:0}px">${rxHTML(!st.nm)}</div>`));
  const toca=me&&st.ec&&(st.ph==='setup'||st.ph==='over');if(toca)preparaEl(st);
- slot('elige',toca?`<div class="sec glass">${eligeHTML(G.el,me.color,st.ph==='over'?'Tus cartones para la próxima':'Elige tus cartones')}${st.bote&&!TIENDA?`<p class="note">${cartTxt(G.el.n)}: ${eur(st.bote*G.el.n)} de bote.</p>`:''}</div>`:'');
+ slot('elige',toca?`<div class="sec glass">${eligeHTML(G.el,me.color,st.ph==='over'?'Tus cartones para la próxima':'Elige tus cartones')}</div>`:'');
  slot('modo',me&&elige?modoHTML(G.man,'data-modo')+(conCarton?'':`<p class="shint" style="margin-top:8px">${G.man?'Tú tachas los números y cantas línea y bingo. Si cantas sin tenerlo, multa.':'La app tacha los números y canta por ti.'} Puedes cambiarlo durante la partida.</p>`):'');
  /* los demás */
  const isW=id=>(st.b||[]).includes(id),yo=p=>p.id===me?.id,tapa=p=>st.sec&&!yo(p)&&st.ph!=='over';
  const otros=G.ps.filter(p=>p.cards).map(p=>({p,pr:progress(p,ds)})).sort((a,b)=>st.sec?isW(b.p.id)-isW(a.p.id):(isW(a.p.id)?-1:a.pr.bingoLeft)-(isW(b.p.id)?-1:b.pr.bingoLeft));
- const rk=st.ph==='over'&&Array.isArray(st.rk)?st.rk:[],ac=!TIENDA&&st.ph==='over'&&Array.isArray(st.ac)?st.ac:[];
+ const rk=st.ph==='over'&&Array.isArray(st.rk)?st.rk:[],ac=[];
  slot('list',(rk.length?`<div class="sec glass" style="margin-bottom:12px"><h3>Clasificación de la noche</h3><ul class="hist rank">${rk.map((o,i)=>`<li><em>${i+1}</em><b>${esc(o[0])}</b><span>${pts(o[1]|0)}</span></li>`).join('')}</ul></div>`:'')+(ac.length?`<div class="sec glass" style="margin-bottom:12px"><h3>Cuentas de la noche</h3><ul class="hist">${ac.map(o=>`<li><b>${esc(o[0])}</b><span class="${o[1]>=0?'pos':'neg'}">${o[1]>0?'+':''}${eur(+o[1]||0)}</span></li>`).join('')}</ul></div>`:'')+(otros.length?`<div class="sec glass"><h3>Jugadores</h3><div class="vlist">${otros.map(({p,pr})=>`<div class="vec${isW(p.id)?' champ':juega&&!tapa(p)&&pr.bingoLeft===1?' close':''}">${avRing(p,tapa(p)?0:pr.hits)}<span class="nm"><b>${esc(p.name)}${yo(p)?' (tú)':''}</b><small>${isW(p.id)?'Ha ganado la partida':tapa(p)?'En juego':st.ph==='over'?quedo(pr.bingoLeft):pr.bingoLeft===1?'Le falta una':'Le faltan '+pr.bingoLeft}</small></span><span class="tags">${(st.l2||[]).includes(p.id)?'<span class="tag d">Dos líneas</span>':(st.l||[]).includes(p.id)?'<span class="tag l">Línea</span>':''}${st.f&&st.f[p.id]?`<span class="tag f">${plural(st.f[p.id]|0,'falso')}</span>`:''}</span></div>`).join('')}</div></div>`:''));
  const dt=$('#gu-board details');if(dt)dt.ontoggle=()=>{if(G)G.boardOpen=dt.open};
 }
@@ -3115,7 +3109,7 @@ $('#h-demo').onclick=()=>{S=fresh();S.demo=true;shuffle([...NICKS]).slice(0,6).f
 $('#h-join').onclick=()=>{callar();openJoin('')};
 $('#h-data').onclick=()=>{
  abreHoja('copia',`<div class="sheet help" role="dialog" aria-modal="true" aria-label="Copia de seguridad"><div class="grab"></div><div class="shead"><h2>Copia de seguridad</h2><button class="ico" data-a="close" aria-label="Cerrar">${IC.x}</button></div>
- <p class="sub2" style="margin:0 0 16px">La clasificación, ${TIENDA?'':'las cuentas, '}los grupos y los ajustes se guardan solo en este dispositivo. Haz una copia para pasarlos a otro o para no perderlos si ${TIENDA?'desinstalas la app':'borras los datos del navegador'}.</p>
+ <p class="sub2" style="margin:0 0 16px">La clasificación, los grupos y los ajustes se guardan solo en este dispositivo. Haz una copia para pasarlos a otro o para no perderlos si ${TIENDA?'desinstalas la app':'borras los datos del navegador'}.</p>
  <div class="lbtn"><button class="btn pri" data-a="exp" style="flex:1">Guardar copia</button><label class="btn gl" style="cursor:pointer;flex:1">Cargar copia<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
  <p class="note">${plural(SESS.history.length,'partida')} esta noche · ${plural((SESS.nights||[]).length,'noche anterior','noches anteriores')} · ${plural(getGroups().length,'grupo')}</p></div>`).onclick=e=>{
   if(e.target===$('#sheet')||e.target.closest('[data-a=close]')){cerrarHoja();return}
@@ -3124,7 +3118,7 @@ $('#h-data').onclick=()=>{
  $('#imp').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{
   let d;try{d=JSON.parse(t)}catch(x){}
   if(!d||d.app!=='bingazo'||!d.SESS||!Array.isArray(d.SESS.history)){toast('Ese archivo no es una copia de Bingazo.');return}
-  confirmBox('¿Cargar la copia?',`Sustituye la clasificación, ${TIENDA?'':'las cuentas, '}las noches anteriores y los grupos de este dispositivo.`,'Cargar',()=>{
+  confirmBox('¿Cargar la copia?',`Sustituye la clasificación, las noches anteriores y los grupos de este dispositivo.`,'Cargar',()=>{
    SESS=Object.assign({history:[],tally:{}},d.SESS);
    if(Array.isArray(d.groups))setGroups(d.groups.filter(g=>g&&Array.isArray(g.names)).map(g=>({label:clean(g.label)||'Grupo',names:g.names.map(clean).filter(Boolean)})));
    if(d.CFG&&typeof d.CFG==='object')for(const k of['sound','voice','pace','rim','comment','presenter','xmas','music','big','hc'])if(k in d.CFG)CFG[k]=d.CFG[k];
@@ -3147,7 +3141,6 @@ $('#h-help').onclick=()=>abreHoja('ayuda',`<div class="sheet help" role="dialog"
 <dt>Cartones</dt><dd>Cada jugador elige con uno, dos o tres, y cuáles prefiere de los que le salen.</dd>
 <dt>Bola de oro</dt><dd>Cada partida esconde un número. Quien lo tenga cuando salga se lleva un punto extra. Se quita al crear la partida.</dd>
 <dt>Puntos</dt><dd>Bingo 3, dos líneas 2, línea 1, bola de oro 1 y cante falso −1.</dd>
-${TIENDA?'':'<dt>Bote y cuentas</dt><dd>La app apunta quién ha pagado y cuánto gana o pierde cada uno. No mueve dinero.</dd>'}
 <dt>Cartones en papel</dt><dd>En las opciones de la partida hay un PDF para quien juegue sin móvil.</dd>
 <dt>Modo tele</dt><dd>Bola, tablero y jugadores a la vez, para proyectarlo.</dd>
 <dt>Si se cae el bombo</dt><dd>En una partida online, cualquiera puede tomarlo desde su móvil y seguir donde estaba.</dd>

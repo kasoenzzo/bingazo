@@ -666,6 +666,7 @@ body.hc .board span{color:#fff;box-shadow:inset 0 0 0 1px #ffffff66}
    <input class="field" id="j-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
    <label for="j-name">Tu nombre o apodo</label>
    <input class="field" id="j-name" maxlength="26" autocomplete="off" placeholder="Como te vean los demás">
+   <p class="note" id="j-priv">Lo verá quien esté en la sala. <a href="privacidad" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></p>
    <button class="btn grad" type="submit">Entrar</button>
    <div class="status" id="j-status" role="status"></div>
   </div>
@@ -3151,7 +3152,7 @@ ${TIENDA?'':'<dt>Bote y cuentas</dt><dd>La app apunta quién ha pagado y cuánto
 <dt>Modo tele</dt><dd>Bola, tablero y jugadores a la vez, para proyectarlo.</dd>
 <dt>Si se cae el bombo</dt><dd>En una partida online, cualquiera puede tomarlo desde su móvil y seguir donde estaba.</dd>
 </dl>
-${TIENDA?`<p class="note pie">Bingazo es un juego gratuito entre amigos: no hay apuestas, dinero ni premios. Las voces están creadas con inteligencia artificial.</p>${SIN_SRV?'':`<p class="pie"><a href="${SRV}/privacidad" target="_blank" rel="noopener">Privacidad</a> · <a href="${SRV}/soporte" target="_blank" rel="noopener">Ayuda y contacto</a></p>`}`:''}</div>`).onclick=e=>{if(e.target===$('#sheet')||e.target.closest('[data-a=close]'))cerrarHoja()};
+${TIENDA?`<p class="note pie">Bingazo es un juego gratuito entre amigos: no hay apuestas, dinero ni premios. Las voces están creadas con inteligencia artificial.</p>${SIN_SRV?'':`<p class="pie"><a href="${SRV}/privacidad" target="_blank" rel="noopener">Privacidad</a> · <a href="${SRV}/soporte" target="_blank" rel="noopener">Ayuda y contacto</a></p>`}`:IN_CLAUDE?'':'<p class="pie"><a href="privacidad" target="_blank" rel="noopener">Privacidad</a> · <a href="soporte" target="_blank" rel="noopener">Ayuda y contacto</a></p>'}</div>`).onclick=e=>{if(e.target===$('#sheet')||e.target.closest('[data-a=close]'))cerrarHoja()};
 
 function drawIcon(){try{
  const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),R=(a,b,r,k)=>{const g=x.createRadialGradient(a,b,0,a,b,r);k.forEach((s,i)=>g.addColorStop(i/(k.length-1),s));return g};
